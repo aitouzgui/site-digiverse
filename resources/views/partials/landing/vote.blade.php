@@ -1,0 +1,49 @@
+@php
+    $guarantees = [
+        ['lock',   __('Chiffrement de bout en bout'), __('Chaque bulletin est chiffré au moment où il est déposé.')],
+        ['eye',    __('Vérifiabilité individuelle'),  __('L’électeur vérifie que son vote a été compté, sans révéler son choix.')],
+        ['shield', __('Audit indépendant'),           __('Des systèmes conçus pour être audités par un tiers.')],
+        ['zap',    __('Une expérience sans accroc'),  __('Simple pour l’électeur, maîtrisée pour l’organisateur, résultats en temps réel.')],
+    ];
+    $uses = [__('Ordres professionnels'), __('Associations & fédérations'), __('Comités & conseils d’administration'), __('Élections syndicales'), __('Assemblées générales à distance'), __('Institutions')];
+@endphp
+    <!-- ============================================ -->
+    <!-- VOTE ÉLECTRONIQUE -->
+    <!-- ============================================ -->
+    <section id="vote" class="bg-paper py-16 sm:py-24 lg:py-32" aria-labelledby="vote-title">
+        <div class="mx-auto max-w-7xl px-4 sm:px-8">
+            <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-20">
+                <div>
+                    <p class="eyebrow reveal">04 · {{ __('Vote électronique') }}</p>
+                    <h2 id="vote-title" class="h-section reveal mt-5 text-text" style="--d:1">{{ __('Des élections vérifiables, à la seconde près.') }}</h2>
+                </div>
+                <div>
+                    <p class="lead reveal text-muted" style="--d:2">{{ __('Associations, ordres professionnels, entreprises et institutions au Maroc et en Afrique organisent avec nous des scrutins en ligne rigoureux, vérifiables et simples.') }}</p>
+                    <div class="reveal mt-6 flex flex-col gap-3 sm:flex-row" style="--d:3">
+                        <a href="{{ \App\Support\SeoPages::url('vote') }}" class="btn btn-primary">{{ __('Découvrir la plateforme') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'btn-arrow w-4 h-4', 'stroke' => 2])</a>
+                        <a href="#demo" data-product="vote-electronique" class="btn btn-ghost">{{ __('Organiser un scrutin') }}</a>
+                    </div>
+                </div>
+            </div>
+
+            <ol class="mt-14 grid gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($guarantees as $i => [$icon, $title, $text])
+                <li class="reveal bg-white p-7" style="--d:{{ $i }}">
+                    <div class="flex items-center justify-between">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-paper-2 text-action">@include('partials.icon', ['name' => $icon, 'class' => 'w-5 h-5'])</span>
+                        <span class="mono text-xs text-muted" dir="ltr">0{{ $i + 1 }}</span>
+                    </div>
+                    <h3 class="mt-6 font-display text-xl font-semibold text-text">{{ $title }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-muted">{{ $text }}</p>
+                </li>
+                @endforeach
+            </ol>
+
+            <div class="reveal mt-8 flex flex-wrap items-center gap-3">
+                <span class="mono me-2 text-xs uppercase tracking-[.08em] text-muted">{{ __('Cas d’usage') }}</span>
+                @foreach ($uses as $use)
+                <span class="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm text-text">{{ $use }}</span>
+                @endforeach
+            </div>
+        </div>
+    </section>
