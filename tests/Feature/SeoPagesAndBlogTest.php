@@ -80,6 +80,7 @@ class SeoPagesAndBlogTest extends TestCase
                 ->assertSee('"@type":"FAQPage"', false);
 
             $this->get(SeoPages::url('vote', $locale))->assertSee($url);
+            $this->get(\App\Support\Locales::route('home', [], $locale))->assertSee($url)->assertSee($guide['video']['file'].'.jpg');
             $this->get('/sitemap.xml')->assertSee($url);
         }
 

@@ -45,5 +45,26 @@
                 <span class="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm text-text">{{ $use }}</span>
                 @endforeach
             </div>
+
+            {{-- Guide de l'électeur en vidéo (page « Comment voter ») --}}
+            @php $guide = trans('vote_guide'); @endphp
+            <a href="{{ Locales::route('pages.vote.guide') }}" class="card group reveal mt-10 flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-soft sm:flex-row sm:items-center">
+                <span class="relative block aspect-video shrink-0 overflow-hidden bg-ink-950 sm:w-80">
+                    <img src="{{ asset('assets/videos/'.$guide['video']['file'].'.jpg') }}" alt="" loading="lazy" width="1280" height="720"
+                         class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                    <span class="absolute inset-0 flex items-center justify-center">
+                        <span class="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-action shadow-soft transition group-hover:bg-action group-hover:text-white">
+                            <svg viewBox="0 0 24 24" class="ms-1 h-6 w-6" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+                        </span>
+                    </span>
+                    <span class="mono absolute bottom-2 end-2 rounded bg-ink-950/80 px-1.5 py-0.5 text-xs text-white" dir="ltr">{{ intdiv($guide['video']['seconds'], 60) }}:{{ str_pad($guide['video']['seconds'] % 60, 2, '0', STR_PAD_LEFT) }}</span>
+                </span>
+                <span class="block p-6 sm:px-8">
+                    <span class="mono block text-xs uppercase tracking-[.08em] text-action">{{ $guide['badge'] }}</span>
+                    <span class="mt-2 block font-display text-xl font-semibold text-text">{{ __('Comment voter : le parcours de l’électeur en vidéo') }}</span>
+                    <span class="mt-1.5 block text-sm leading-relaxed text-muted">{{ __('De l’accueil à l’urne, en six étapes, sur les écrans réels de la borne.') }}</span>
+                    <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-action">{{ __('Voir la vidéo') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 rtl:-scale-x-100', 'stroke' => 2])</span>
+                </span>
+            </a>
         </div>
     </section>
