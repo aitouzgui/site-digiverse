@@ -11,6 +11,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 
 /**
@@ -20,6 +21,30 @@ use RuntimeException;
  */
 class LeadNotifier
 {
+    /**
+     * Au-delà de ce nombre de leads par heure (tous visiteurs confondus), plus de notification :
+     * une vague de spam ne noie pas les boîtes mail ni Telegram. Les leads restent en base,
+     * consultables dans le back office ; le dépassement est journalisé une fois.
+     */
+    public const MAX_PER_HOUR = 30;
+
+    /** Notification autorisée ? (Compte le lead dans la limite horaire.) */
+    private static function withinHourlyLimit(array $context): bool
+    {
+        $key = 'lead-notifications';
+        if (RateLimiter::tooManyAttempts($key, self::MAX_PER_HOUR)) {
+            if (RateLimiter::attempts($key) === self::MAX_PER_HOUR) {
+                Log::warning('Notifications de leads suspendues pour l’heure : trop de demandes reçues (spam probable).', $context);
+            }
+            RateLimiter::hit($key, 3600);
+
+            return false;
+        }
+        RateLimiter::hit($key, 3600);
+
+        return true;
+    }
+
     /** Destinataires email : réglage du back office, sinon MAIL_ADMIN_ADDRESS. */
     public static function emailRecipients(): array
     {
@@ -36,6 +61,9 @@ class LeadNotifier
 
     public static function demoRequest(DemoRequest $demo): void
     {
+        if (! self::withinHourlyLimit(['demo_request_id' => $demo->id])) {
+            return;
+        }
         self::email(new DemoRequestReceived($demo), ['demo_request_id' => $demo->id]);
 
         self::telegramSafely(implode("\n", array_filter([
@@ -51,6 +79,9 @@ class LeadNotifier
 
     public static function contactMessage(ContactMessage $message): void
     {
+        if (! self::withinHourlyLimit(['contact_message_id' => $message->id])) {
+            return;
+        }
         self::email(new ContactReceived(
             senderName: $message->name,
             senderEmail: $message->email,

@@ -13,6 +13,12 @@ class GoogleAnalyticsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withConfirmedPassword();
+    }
+
     private function configureReporting(): void
     {
         Setting::set('ga_property_id', '123456789');

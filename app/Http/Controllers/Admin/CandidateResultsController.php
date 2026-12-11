@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Support\ResultsSpreadsheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -37,6 +38,16 @@ class CandidateResultsController extends Controller
      */
     public function saveResults(Request $request)
     {
+        // Publier ou retirer change ce que tout le monde voit : on redemande le mot de passe
+        // (clic accidentel, session laissée ouverte). Vérifié avant tout enregistrement.
+        if (in_array($request->input('action'), ['publish', 'unpublish'], true)
+            && ! Hash::check((string) $request->input('password'), (string) $request->user()->password)) {
+            CandidateResultLog::record('password_refused', Candidate::activeCategory());
+
+            return back()->withInput($request->except('password'))
+                ->withErrors(['password' => 'Mot de passe incorrect : rien n’a été enregistré ni publié.']);
+        }
+
         $validated = $request->validate([
             'votes'    => 'array',
             'votes.*'  => 'nullable|integer|min:0|max:10000000',
@@ -44,8 +55,16 @@ class CandidateResultsController extends Controller
             'action'   => ['required', Rule::in(['save', 'publish', 'unpublish'])],
         ], ['votes.*.integer' => 'Le nombre de voix doit être un nombre entier.', 'votes.*.min' => 'Le nombre de voix ne peut pas être négatif.']);
 
+        // Tout ou rien : voix, élus, journal et publication sont enregistrés ensemble. Une erreur
+        // en cours de route ne laisse pas une partie des voix enregistrées sans trace au journal.
+        return DB::transaction(fn () => $this->persistResults($request, $validated));
+    }
+
+    private function persistResults(Request $request, array $validated)
+    {
         $category = Candidate::activeCategory();
-        $candidates = Candidate::published()->where('category', $category)->with('councilCategory')->get();
+        // Lignes verrouillées : deux enregistrements simultanés ne s'écrasent pas à moitié.
+        $candidates = Candidate::published()->where('category', $category)->with('councilCategory')->lockForUpdate()->get();
         $changes = [];
         foreach ($candidates as $candidate) {
             $votes = $validated['votes'][$candidate->id] ?? null;
@@ -223,7 +242,8 @@ class CandidateResultsController extends Controller
 
         $changes = [];
         $recheck = false; // des voix changent là où des élus étaient déjà cochés
-        DB::transaction(function () use ($candidates, $votes, &$changes, &$recheck) {
+        // Voix et entrée au journal ensemble : jamais de voix importées sans trace.
+        DB::transaction(function () use ($request, $category, $candidates, $votes, &$changes, &$recheck) {
             foreach ($candidates->whereIn('id', array_keys($votes)) as $candidate) {
                 $candidate->votes = $votes[$candidate->id];
                 if ($candidate->isDirty('votes')) {
@@ -238,11 +258,11 @@ class CandidateResultsController extends Controller
             $changedIds = $candidates->whereIn('id', array_keys($votes))->filter(fn ($c) => $c->wasChanged('votes'))->pluck('council_category_id', 'id');
             $recheck = $changedIds->isNotEmpty() && $candidates->contains(fn ($c) => $c->is_elected
                 && $changedIds->contains(fn ($cat) => $cat === $c->council_category_id));
+            CandidateResultLog::create([
+                'user_id' => $request->user()?->id, 'user_email' => $request->user()?->email,
+                'action' => 'import', 'category' => $category, 'changes' => $changes ?: null, 'ip' => $request->ip(),
+            ]);
         });
-        CandidateResultLog::create([
-            'user_id' => $request->user()?->id, 'user_email' => $request->user()?->email,
-            'action' => 'import', 'category' => $category, 'changes' => $changes ?: null, 'ip' => $request->ip(),
-        ]);
 
         $missing = $candidates->count() - count($votes);
         $notes = array_filter([

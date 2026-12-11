@@ -1,5 +1,5 @@
     <!-- Bouton retour en haut -->
-    <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+    <button id="back-to-top"
         type="button" class="fixed bottom-24 end-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-ink-950 text-white shadow-lg transition hover:bg-action"
         aria-label="{{ __('Retour en haut') }}">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>

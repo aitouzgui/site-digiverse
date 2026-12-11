@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <script>
+    <script @nonce>
         (() => {
             const GA_ID = @js($gaId);
             const KEY = 'digiverse_analytics_consent';

@@ -18,6 +18,7 @@ class LeadFollowUpTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withConfirmedPassword();
         // Les notifications sont différées après la réponse : on les exécute immédiatement.
         $this->withoutDefer();
     }
@@ -29,7 +30,7 @@ class LeadFollowUpTest extends TestCase
 
     private function demoForm(): array
     {
-        return ['name' => 'Sara', 'email' => 'sara@example.com', 'company' => 'Express Atlas', 'phone' => '0660000000'];
+        return ['name' => 'Sara', 'email' => 'sara@example.com', 'company' => 'Express Atlas', 'phone' => '0660000000', ...$this->formToken()];
     }
 
     // ── 1. Notifications ─────────────────────────────────────
@@ -79,7 +80,7 @@ class LeadFollowUpTest extends TestCase
     {
         Mail::fake();
 
-        $this->post('/contact', ['name' => 'Ali', 'email' => 'ali@example.com', 'subject' => 'Tarifs', 'message' => 'Bonjour, vos tarifs ?']);
+        $this->post('/contact', ['name' => 'Ali', 'email' => 'ali@example.com', 'subject' => 'Tarifs', 'message' => 'Bonjour, vos tarifs ?', ...$this->formToken()]);
 
         Mail::assertSent(\App\Mail\ContactReceived::class);
         $this->assertSame(1, ContactMessage::count());

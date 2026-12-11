@@ -110,7 +110,7 @@
     @endif
 
     @push('scripts')
-        <script>
+        <script @nonce>
             // Compteur de caractères de la description Google
             (() => {
                 const field = document.getElementById('meta_description');

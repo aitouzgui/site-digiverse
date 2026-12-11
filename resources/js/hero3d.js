@@ -44,15 +44,17 @@ export function mountHero3D(canvas) {
 
     const world = new Group();
     world.rotation.y = 0;
-    world.position.set(0.55, 0, 0.35);
+    world.position.set(0, 0, 0.35);
     scene.add(world);
 
     // ── Champ de points : un disque, l'« univers » numérique autour du noyau ──
+    // Rayon : un peu au-delà du produit le plus éloigné (l'ellipse est réglée dans hero.blade.php).
+    const discRadius = Math.max(...hubs.map(([, x, y]) => toWorld(x, y).length())) * 1.18;
     const dots = [];
     for (let i = -32; i <= 32; i++) {
         for (let j = -32; j <= 32; j++) {
             const x = i * 0.2, z = j * 0.2;
-            if (Math.hypot(x, z * 1.05) < 5.6 + Math.sin(Math.atan2(z, x) * 5) * 0.2) dots.push(x, 0, z);
+            if (Math.hypot(x, z * 1.05) < discRadius + Math.sin(Math.atan2(z, x) * 5) * 0.2) dots.push(x, 0, z);
         }
     }
     const dotGeo = new BufferGeometry();
@@ -134,6 +136,10 @@ export function mountHero3D(canvas) {
     });
 
     // ── Taille et interactions ──
+    // Cartes flottantes (« Audiences synchronisées », « Scrutin en cours ») : affichées selon la
+    // largeur d'écran. Quand elles le sont, la constellation se resserre au centre pour leur
+    // laisser les coins, au lieu de passer dessous.
+    const cards = [...host.querySelectorAll('.card-ink')];
     let width = 0, height = 0;
     const resize = () => {
         width = host.clientWidth;
@@ -141,6 +147,7 @@ export function mountHero3D(canvas) {
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
+        world.scale.setScalar(cards.some((c) => c.offsetParent) ? 0.7 : 1);
     };
     resize();
     new ResizeObserver(resize).observe(host);
@@ -156,10 +163,9 @@ export function mountHero3D(canvas) {
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; loop(); }).observe(host);
     document.addEventListener('visibilitychange', loop);
 
-    // Une étiquette qui passe sous une carte flottante (« Audiences synchronisées »,
-    // « Scrutin en cours ») s'efface au lieu d'être à moitié masquée. Contrôle tous les
-    // 8 rendus : les cartes et les étiquettes bougent lentement.
-    const cards = [...host.querySelectorAll('.card-ink')];
+    // Filet de sécurité : une étiquette qui passe malgré tout sous une carte (souris dans un coin
+    // de l'écran, qui fait pivoter la scène) s'efface au lieu d'être à moitié masquée. Contrôle
+    // tous les 8 rendus : les cartes et les étiquettes bougent lentement.
     let frameCount = 0;
     const hideLabelsUnderCards = () => {
         const rects = cards.filter((c) => c.offsetParent).map((c) => c.getBoundingClientRect());

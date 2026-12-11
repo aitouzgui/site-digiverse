@@ -52,4 +52,29 @@ class UserFactory extends Factory
             'is_admin' => true,
         ]);
     }
+
+    /**
+     * Administrateur autorisé à créer et supprimer des administrateurs.
+     */
+    public function usersManager(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+            'can_manage_users' => true,
+        ]);
+    }
+
+    /**
+     * Administrateur autorisé à saisir, importer et publier les résultats du scrutin
+     * (double authentification activée, exigée pour ce droit).
+     */
+    public function resultsManager(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+            'can_manage_results' => true,
+            'two_factor_secret' => \App\Support\Totp::generateSecret(),
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
 }

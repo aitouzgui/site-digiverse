@@ -64,6 +64,7 @@
                         <label for="demo_website">{{ __('Ne pas remplir') }}</label>
                         <input type="text" id="demo_website" name="website" tabindex="-1" autocomplete="off">
                     </div>
+                    <input type="hidden" name="{{ \App\Support\FormGuard::FIELD }}" value="{{ old(\App\Support\FormGuard::FIELD, \App\Support\FormGuard::token()) }}">
 
                     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                         <div>

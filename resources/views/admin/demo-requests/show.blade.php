@@ -203,7 +203,7 @@
     </div>
 
     @push('scripts')
-        <script>
+        <script @nonce>
             document.querySelectorAll('[data-follow-up]').forEach((btn) => btn.addEventListener('click', () => {
                 const input = document.getElementById('next_action_at');
                 input.value = btn.dataset.followUp;

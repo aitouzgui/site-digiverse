@@ -13,6 +13,12 @@ class BackOfficeTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withConfirmedPassword();
+    }
+
     private function admin(): User
     {
         return User::factory()->admin()->create();
@@ -135,6 +141,7 @@ class BackOfficeTest extends TestCase
 
         $this->post('/contact', [
             'name' => 'Karim', 'email' => 'karim@example.com', 'subject' => 'Partenariat', 'message' => 'Bonjour, parlons partenariat.',
+            ...$this->formToken(),
         ])->assertRedirect();
 
         $this->assertDatabaseHas('contact_messages', ['email' => 'karim@example.com', 'subject' => 'Partenariat', 'locale' => 'fr']);
@@ -162,7 +169,7 @@ class BackOfficeTest extends TestCase
 
     public function test_admins_can_be_created_but_not_self_deleted(): void
     {
-        $admin = $this->admin();
+        $admin = User::factory()->usersManager()->create();
 
         $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Nouvel Admin', 'email' => 'new@example.com', 'password' => 'motdepasse-solide', 'password_confirmation' => 'motdepasse-solide',

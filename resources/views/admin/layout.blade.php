@@ -105,7 +105,7 @@
     </div>
 </div>
 
-<script>
+<script @nonce>
     // Menu latéral mobile
     (() => {
         const sidebar = document.getElementById('admin-sidebar');
@@ -120,6 +120,19 @@
         backdrop.addEventListener('click', () => setOpen(false));
         document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
     })();
+
+    // Pas d'attributs onclick/onchange (bloqués par la CSP) : comportements déclarés en data-*.
+    // <select data-autosubmit> : envoie le formulaire dès que le choix change.
+    document.querySelectorAll('[data-autosubmit]').forEach((el) => {
+        el.addEventListener('change', () => el.form.submit());
+    });
+    // Copie des codes de secours affichés sur « Mon profil ».
+    document.querySelectorAll('[data-copy-recovery-codes]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const codes = [...document.querySelectorAll('[data-recovery-codes] li')].map((l) => l.textContent).join('\n');
+            navigator.clipboard.writeText(codes).then(() => { btn.textContent = 'Copiés ✓'; });
+        });
+    });
 
     // Confirmation des actions destructives : <form data-confirm="…">
     document.querySelectorAll('form[data-confirm]').forEach((form) => {

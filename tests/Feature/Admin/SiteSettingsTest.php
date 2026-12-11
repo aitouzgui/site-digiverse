@@ -12,6 +12,12 @@ class SiteSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withConfirmedPassword();
+    }
+
     private function site(array $overrides = []): array
     {
         return [...[

@@ -20,6 +20,7 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 // ── Navbar, retour en haut, parcours du colis : un seul écouteur de défilement ──
 const navbar = document.getElementById('navbar');
 const backToTop = document.getElementById('back-to-top');
+backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 const journey = document.getElementById('journey');
 const steps = journey ? [...journey.querySelectorAll('.step')] : [];
 const screens = [...document.querySelectorAll('.step-screen')];

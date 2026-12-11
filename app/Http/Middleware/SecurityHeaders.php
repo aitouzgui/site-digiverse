@@ -10,16 +10,24 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * En-têtes de sécurité pour toutes les pages web.
  *
- * Content-Security-Policy : les pages ont des scripts inline (bandeau de consentement,
- * données structurées, choix de présentation des candidats), d'où 'unsafe-inline'. La
- * politique reste utile : seules les origines listées peuvent charger du code ou recevoir
- * des données, pas de plugins, pas de <base> détourné, formulaires vers le site seulement,
- * pas d'intégration dans un cadre tiers. Google Analytics n'est appelé qu'après consentement.
+ * Content-Security-Policy : chaque réponse reçoit un nonce aléatoire. Seuls les scripts
+ * inline qui le portent (directive Blade @nonce, ajoutée aussi par @vite) s'exécutent : un
+ * script injecté dans une page (faille XSS) ou un attribut onclick="…" est bloqué par le
+ * navigateur. 'unsafe-inline' reste pour les styles (attributs style="…" des vues).
+ * Seules les origines listées peuvent charger du code ou recevoir des données, pas de plugins,
+ * pas de <base> détourné, formulaires vers le site seulement, pas d'intégration dans un cadre
+ * tiers. Google Analytics n'est appelé qu'après consentement.
  */
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Pas de CSP avec le serveur Vite de développement (autre origine, rechargement à chaud).
+        $csp = ! Vite::isRunningHot();
+        if ($csp) {
+            Vite::useCspNonce();
+        }
+
         $response = $next($request);
 
         $headers = [
@@ -34,9 +42,8 @@ class SecurityHeaders
             $headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
         }
 
-        // Pas de CSP avec le serveur Vite de développement (autre origine, rechargement à chaud).
-        if (! Vite::isRunningHot()) {
-            $headers['Content-Security-Policy'] = self::contentSecurityPolicy($request->isSecure());
+        if ($csp) {
+            $headers['Content-Security-Policy'] = self::contentSecurityPolicy($request->isSecure(), Vite::cspNonce());
         }
 
         foreach ($headers as $name => $value) {
@@ -48,13 +55,16 @@ class SecurityHeaders
         return $response;
     }
 
-    public static function contentSecurityPolicy(bool $secure = false): string
+    public static function contentSecurityPolicy(bool $secure = false, ?string $nonce = null): string
     {
+        $nonce = $nonce ? " 'nonce-{$nonce}'" : '';
+
         $google = 'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
 
         return collect([
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+            "script-src 'self'{$nonce} https://www.googletagmanager.com",
+            "script-src-attr 'none'",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob: {$google}",
             "font-src 'self' data:",

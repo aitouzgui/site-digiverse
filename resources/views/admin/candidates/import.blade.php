@@ -43,7 +43,7 @@
                         <input type="hidden" name="category" value="conseil">
                         <div>
                             <label for="council_category" class="mb-1 block text-xs font-medium text-gray-600">Catégorie du Conseil</label>
-                            <select id="council_category" name="council_category" class="{{ $select }}" onchange="this.form.submit()">
+                            <select id="council_category" name="council_category" class="{{ $select }}" data-autosubmit>
                                 @foreach ($councilCategories as $councilCategory)
                                     <option value="{{ $councilCategory->id }}" @selected((string) $councilCategory->id === $councilChoice)>{{ $councilCategory->name_fr }}</option>
                                 @endforeach
@@ -52,7 +52,7 @@
                         </div>
                         <div>
                             <label for="list" class="mb-1 block text-xs font-medium text-gray-600">Liste</label>
-                            <select id="list" name="list" class="{{ $select }}" onchange="this.form.submit()">
+                            <select id="list" name="list" class="{{ $select }}" data-autosubmit>
                                 <option value="general" @selected($listChoice === 'general')>Liste générale</option>
                                 <option value="women" @selected($listChoice === 'women')>Liste des femmes</option>
                                 <option value="file" @selected($listChoice === 'file')>Les deux : colonne « Liste » du fichier</option>

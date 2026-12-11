@@ -14,10 +14,13 @@ use Illuminate\Validation\Rules\Password;
  *
  * Usage : php artisan admin:create
  *         php artisan admin:create --email=moi@exemple.ma --reset-password
+ *         php artisan admin:create --email=moi@exemple.ma --results   (droit sur les résultats du scrutin)
+ *         php artisan admin:create --email=moi@exemple.ma --users     (droit de gérer les administrateurs)
+ *         php artisan admin:create --email=moi@exemple.ma --disable-2fa
  */
 class CreateAdmin extends Command
 {
-    protected $signature = 'admin:create {--name=} {--email=} {--reset-password : Réinitialise le mot de passe d’un compte existant}';
+    protected $signature = 'admin:create {--name=} {--email=} {--reset-password : Réinitialise le mot de passe d’un compte existant} {--results : Donne le droit de saisir et publier les résultats du scrutin} {--users : Donne le droit de créer et supprimer des administrateurs} {--disable-2fa : Désactive la double authentification (téléphone et codes de secours perdus)}';
 
     protected $description = 'Crée un administrateur du back office ou réinitialise son mot de passe';
 
@@ -48,8 +51,12 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
-        User::create(['name' => $name, 'email' => $email, 'password' => $password, 'is_admin' => true]);
-        $this->info("Administrateur {$email} créé. Connexion : ".route('admin.login'));
+        User::create([
+            'name' => $name, 'email' => $email, 'password' => $password, 'is_admin' => true,
+            'can_manage_results' => (bool) $this->option('results'), 'can_manage_users' => (bool) $this->option('users'),
+        ]);
+        $rights = array_filter([$this->option('results') ? 'les résultats' : null, $this->option('users') ? 'les administrateurs' : null]);
+        $this->info("Administrateur {$email} créé".($rights ? ', avec le droit sur '.implode(' et ', $rights) : '').'. Connexion : '.route('admin.login'));
 
         return self::SUCCESS;
     }
@@ -63,9 +70,23 @@ class CreateAdmin extends Command
             $user->forceFill(['is_admin' => true])->save();
             $this->info('Accès administrateur accordé.');
         }
+        if ($this->option('disable-2fa') && filled($user->two_factor_secret)) {
+            $user->disableTwoFactor();
+            $this->info('Double authentification désactivée : connexion par mot de passe seul, à réactiver depuis « Mon profil ».');
+        }
+        // Dernier recours si plus personne ne peut gérer les résultats depuis le back office.
+        if ($this->option('results') && ! $user->can_manage_results) {
+            $user->forceFill(['can_manage_results' => true])->save();
+            $this->info('Droit sur les résultats du scrutin accordé.');
+        }
+        // Idem si plus personne ne peut gérer les administrateurs.
+        if ($this->option('users') && ! $user->can_manage_users) {
+            $user->forceFill(['can_manage_users' => true])->save();
+            $this->info('Droit de gérer les administrateurs accordé.');
+        }
 
         $reset = $this->option('reset-password')
-            || $this->confirm("Réinitialiser le mot de passe de {$user->email} ?", ! $user->wasChanged('is_admin'));
+            || $this->confirm("Réinitialiser le mot de passe de {$user->email} ?", ! $user->wasChanged(['is_admin', 'can_manage_results', 'can_manage_users']));
         if (! $reset) {
             return self::SUCCESS;
         }

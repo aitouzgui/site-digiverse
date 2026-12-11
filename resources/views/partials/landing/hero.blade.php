@@ -1,20 +1,25 @@
 @php
     // Constellation des produits (repère 480 × 400, mêmes données que la scène 3D resources/js/hero3d.js).
     // Le noyau « digiverse » est au centre, les produits sur une ellipse autour de lui.
+    // Les cartes flottantes occupent les coins haut-gauche et bas-droit : quand elles sont
+    // affichées, la constellation se resserre (scale sur le SVG, world.scale en 3D) et l'ellipse
+    // est tournée pour que ces coins tombent entre deux produits. Rayons limités pour que les
+    // libellés, centrés sur leur point, restent dans le cadre sur téléphone.
     $core = ['digiverse', 240, 195, 'Digiverse'];
-    $orbit = [
+    $orbit = [ // sens horaire, en partant du haut
         'avocatique' => __('Avocatique X'),
         'vote'       => __('Vote électronique'),
-        'hotel'      => __('Hotel OS'),
         'ia'         => __('Intelligence artificielle'),
+        'hotel'      => __('Hotel OS'),
         'sur-mesure' => __('Sur-mesure'),
         'web'        => __('Avocatique Web'),
     ];
+    [$rx, $ry, $startAngle] = [156, 130, -95];
     $hubs = [$core[0] => [$core[1], $core[2], $core[3]]];
     $i = 0;
     foreach ($orbit as $key => $label) {
-        $a = deg2rad(-90 + $i++ * 360 / count($orbit));
-        $hubs[$key] = [round(240 + cos($a) * 190), round(195 + sin($a) * 158), $label];
+        $a = deg2rad($startAngle + $i++ * 360 / count($orbit));
+        $hubs[$key] = [round(240 + cos($a) * $rx), round(195 + sin($a) * $ry), $label];
     }
     $keys = array_keys($orbit);
     $routes = array_map(fn ($k) => ['digiverse', $k], $keys);
@@ -32,13 +37,17 @@
             <!-- Texte -->
             <div class="relative z-10 max-w-2xl">
                 <p class="eyebrow intro">{{ __('Entreprise marocaine · depuis :year', ['year' => config('site.since')]) }}</p>
-                @php $heroTag ??= 'h1'; @endphp
+                @php
+                    $heroTag ??= 'h1';
+                    // Ce que nous faisons et pour qui. « :mot » marque le mot souligné : sa place
+                    // dans la phrase dépend de la langue, d'où un seul texte à traduire.
+                    [$heroBefore, $heroAfter] = explode(':mot', __('Logiciels :mot pour avocats, hôtels et ordres professionnels'), 2) + ['', ''];
+                @endphp
                 <{{ $heroTag }} class="h-display intro mt-6" style="--d:1">
-                    {{ __('L’innovation numérique au service de votre') }}
-                    <span class="relative inline-block text-signal">{{ __('efficacité') }}<svg class="absolute -bottom-2 start-0 h-3 w-full text-signal/60" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path class="draw-path" style="--len:320" d="M2 9 C 80 2, 160 2, 298 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+                    {{ $heroBefore }}<span class="relative inline-block text-signal">{{ __('métier') }}<svg class="absolute -bottom-2 start-0 h-3 w-full text-signal/60" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path class="draw-path" style="--len:320" d="M2 9 C 80 2, 160 2, 298 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>{{ $heroAfter }}
                 </{{ $heroTag }}>
                 <p class="lead intro mt-7 max-w-xl text-ink-300" style="--d:2">
-                    {{ __('Logiciels métier, vote électronique, hôtellerie digitale et intelligence artificielle pour les entreprises, institutions, ordres professionnels, cabinets d’avocats et hôtels au Maroc et en Afrique.') }}
+                    {{ __('Avocatique X pour les cabinets d’avocats, Hotel OS pour les hôtels, le vote électronique pour les ordres et les associations, et des applications sur-mesure avec IA pour les entreprises, au Maroc et en Afrique.') }}
                 </p>
                 <div class="intro mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style="--d:3">
                     <a href="#demo" class="btn btn-signal">
@@ -59,14 +68,15 @@
 
             <!-- Visuel : constellation des produits (3D si l'appareil le permet, sinon SVG) -->
             <div id="hero-visual" class="relative mx-auto aspect-[6/5] w-full max-w-[620px] lg:max-w-none" aria-hidden="true">
-                <svg class="hero-map-fallback absolute inset-0 h-full w-full" viewBox="-20 -20 520 440" fill="none">
+                {{-- scale : même règle que world.scale dans hero3d.js (cartes visibles en sm–lg et à partir de xl). --}}
+                <svg class="hero-map-fallback absolute inset-0 h-full w-full sm:scale-[.7] lg:scale-100 xl:scale-[.7]" viewBox="-20 -20 520 440" fill="none">
                     <defs>
                         <linearGradient id="routeGrad" x1="0" x2="1" y1="0" y2="1">
                             <stop offset="0" stop-color="#FF1F8E"/><stop offset="1" stop-color="#9B4DCA"/>
                         </linearGradient>
                         <radialGradient id="hubGlow"><stop offset="0" stop-color="#FF1F8E" stop-opacity=".55"/><stop offset="1" stop-color="#FF1F8E" stop-opacity="0"/></radialGradient>
                     </defs>
-                    <ellipse cx="240" cy="195" rx="190" ry="158" stroke="#2C2A3B" stroke-width="1.5" stroke-dasharray="3 6"/>
+                    <ellipse cx="240" cy="195" rx="{{ $rx }}" ry="{{ $ry }}" stroke="#2C2A3B" stroke-width="1.5" stroke-dasharray="3 6"/>
                     @foreach ($routes as $i => [$a, $b])
                         @php
                             [$x1, $y1] = $hubs[$a]; [$x2, $y2] = $hubs[$b];
@@ -81,11 +91,13 @@
                         @endif
                     @endforeach
                     @foreach ($hubs as $key => [$x, $y, $label])
-                        @php $isCore = $key === 'digiverse'; $left = $x < 240; @endphp
+                        @php $isCore = $key === 'digiverse'; @endphp
                         <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ $isCore ? 48 : 22 }}" fill="url(#hubGlow)"/>
                         <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ $isCore ? 9 : 5 }}" fill="#0B0A12" stroke="#FF1F8E" stroke-width="2.5"/>
                         @unless ($isCore)
-                        <text x="{{ $x + ($left ? -12 : 12) }}" y="{{ $y - 12 }}" fill="#B9B6CA" font-size="13" font-family="JetBrains Mono, monospace" text-anchor="{{ $left ? 'end' : 'start' }}">{{ $label }}</text>
+                        {{-- Centré au-dessus (moitié haute) ou en dessous (moitié basse) du point : le libellé reste
+                             dans le cadre sur téléphone, quel que soit le sens d'écriture. --}}
+                        <text x="{{ $x }}" y="{{ $y <= $core[2] ? $y - 14 : $y + 24 }}" fill="#B9B6CA" font-size="13" font-family="JetBrains Mono, Cairo Variable, monospace" text-anchor="middle">{{ $label }}</text>
                         @endunless
                     @endforeach
                 </svg>
@@ -93,7 +105,7 @@
                 <div id="hero-labels" class="pointer-events-none absolute inset-0"></div>
 
                 <!-- Carte : alertes d'audiences (Avocatique X) -->
-                <div class="card-ink float-animation absolute bottom-[2%] right-0 hidden w-[min(300px,78%)] p-4 shadow-2xl sm:block lg:hidden xl:block">
+                <div class="card-ink float-animation absolute -bottom-2.5 -right-6 hidden w-[min(260px,78%)] p-4 shadow-2xl sm:block lg:hidden xl:block">
                     <div class="flex items-center justify-between">
                         <span class="flex items-center gap-2 text-xs font-semibold text-white"><span class="live-dot"></span>{{ __('Audiences synchronisées') }}</span>
                         <span class="mono text-[11px] text-ink-400" dir="ltr">MAHAKIM.MA</span>
@@ -101,7 +113,6 @@
                     <ul class="mt-3 space-y-2.5 text-sm">
                         <li class="flex items-center justify-between gap-3"><span class="text-ink-300">{{ __('Tribunal de commerce') }}</span><span class="status status-warn">J-3</span></li>
                         <li class="flex items-center justify-between gap-3"><span class="text-ink-300">{{ __('Cour d’appel') }}</span><span class="status status-go">{{ __('Demain') }}</span></li>
-                        <li class="flex items-center justify-between gap-3"><span class="text-ink-300">{{ __('Tribunal de 1re instance') }}</span><span class="status status-ok">{{ __('Traitée') }}</span></li>
                     </ul>
                     <p class="perforation mt-3 pt-3 text-[11px] text-ink-400">Avocatique X · {{ __('valeurs d’exemple') }}</p>
                 </div>

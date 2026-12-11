@@ -42,11 +42,11 @@ foreach (Locales::SUPPORTED as $data) {
 }
 
 Route::post('/demo-request', [DemoRequestController::class, 'store'])
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:public-forms')
     ->name('demo.store');
 
 Route::post('/contact', [App\Http\Controllers\ContactController::class, 'store'])
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:public-forms')
     ->name('contact.store');
 
 // Back office (non indexé : voir robots.txt)
@@ -54,11 +54,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [Admin\AuthController::class, 'create'])->name('login');
         Route::post('/login', [Admin\AuthController::class, 'store'])->middleware('throttle:10,1')->name('login.store');
+        // Double authentification : code de l'application, après le mot de passe.
+        Route::get('/login/code', [Admin\TwoFactorController::class, 'challenge'])->name('two-factor');
+        Route::post('/login/code', [Admin\TwoFactorController::class, 'verify'])->middleware('throttle:10,1')->name('two-factor.verify');
     });
 
     // auth.session : un changement de mot de passe ferme les autres sessions ouvertes.
     Route::middleware(['auth', 'auth.session', 'admin'])->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'destroy'])->name('logout');
+
+        // Mot de passe redemandé avant les écrans sensibles (comptes, paramètres) : une session
+        // laissée ouverte ou volée ne suffit pas à créer un administrateur ni à détourner les leads.
+        Route::get('/confirmer-mot-de-passe', [Admin\AuthController::class, 'confirmPassword'])->name('password.confirm');
+        Route::post('/confirmer-mot-de-passe', [Admin\AuthController::class, 'storeConfirmedPassword'])
+            ->middleware('throttle:10,1')->name('password.confirm.store');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
         Route::get('/demandes-demo/export', [Admin\DemoRequestController::class, 'export'])->name('demo-requests.export');
@@ -74,30 +83,42 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->parameters(['messages' => 'contactMessage'])
             ->names('contact-messages');
 
-        Route::resource('utilisateurs', Admin\UserController::class)
-            ->only(['index', 'store', 'destroy'])
-            ->parameters(['utilisateurs' => 'user'])
-            ->names('users');
+        Route::middleware('password.confirm:admin.password.confirm')->group(function () {
+            Route::put('/utilisateurs/{user}/resultats', [Admin\UserController::class, 'resultsAccess'])
+                ->middleware('can:manage-results')->name('users.results-access');
+            Route::put('/utilisateurs/{user}/comptes', [Admin\UserController::class, 'usersAccess'])
+                ->middleware('can:manage-users')->name('users.users-access');
+            Route::get('/utilisateurs', [Admin\UserController::class, 'index'])->name('users.index');
+            // Créer ou supprimer un administrateur : réservé au droit « administrateurs ».
+            Route::post('/utilisateurs', [Admin\UserController::class, 'store'])
+                ->middleware('can:manage-users')->name('users.store');
+            Route::delete('/utilisateurs/{user}', [Admin\UserController::class, 'destroy'])
+                ->middleware('can:manage-users')->name('users.destroy');
+
+            Route::get('/parametres', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
+            Route::put('/parametres', [Admin\SettingsController::class, 'update'])->name('settings.update');
+            Route::put('/parametres/coordonnees', [Admin\SettingsController::class, 'updateSite'])->name('settings.site');
+            Route::post('/parametres/telegram-chat', [Admin\SettingsController::class, 'detectTelegramChat'])
+                ->middleware('throttle:10,1')->name('settings.detect-telegram');
+        });
 
         Route::get('/statistiques', Admin\AnalyticsController::class)->name('analytics');
 
-        Route::get('/parametres', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
-        Route::put('/parametres', [Admin\SettingsController::class, 'update'])->name('settings.update');
-        Route::put('/parametres/coordonnees', [Admin\SettingsController::class, 'updateSite'])->name('settings.site');
         Route::post('/parametres/test-analytics', [Admin\SettingsController::class, 'testAnalytics'])
             ->middleware('throttle:10,1')->name('settings.test-analytics');
         Route::post('/parametres/test-telegram', [Admin\SettingsController::class, 'testTelegram'])
             ->middleware('throttle:10,1')->name('settings.test-telegram');
-        Route::post('/parametres/telegram-chat', [Admin\SettingsController::class, 'detectTelegramChat'])
-            ->middleware('throttle:10,1')->name('settings.detect-telegram');
 
         Route::put('/candidats/reglages', [Admin\CandidateController::class, 'settings'])->name('candidates.settings');
         Route::post('/candidats/selection', [Admin\CandidateController::class, 'bulk'])->name('candidates.bulk');
         // Avant la ressource : PUT /candidats/resultats serait sinon lu comme PUT /candidats/{candidate}.
         Route::get('/candidats/resultats', [Admin\CandidateResultsController::class, 'results'])->name('candidates.results');
-        Route::put('/candidats/resultats', [Admin\CandidateResultsController::class, 'saveResults'])->name('candidates.results.save');
+        // Écriture réservée au droit « résultats » ; essais de mot de passe limités.
+        Route::put('/candidats/resultats', [Admin\CandidateResultsController::class, 'saveResults'])
+            ->middleware(['can:manage-results', 'throttle:20,1'])->name('candidates.results.save');
         Route::get('/candidats/resultats/modele', [Admin\CandidateResultsController::class, 'resultsTemplate'])->name('candidates.results.template');
-        Route::post('/candidats/resultats/import', [Admin\CandidateResultsController::class, 'importResults'])->name('candidates.results.import');
+        Route::post('/candidats/resultats/import', [Admin\CandidateResultsController::class, 'importResults'])
+            ->middleware('can:manage-results')->name('candidates.results.import');
         Route::get('/candidats/import', [Admin\CandidateImportController::class, 'show'])->name('candidates.import');
         Route::get('/candidats/import/modele', [Admin\CandidateImportController::class, 'template'])->name('candidates.import.template');
         Route::post('/candidats/import', [Admin\CandidateImportController::class, 'import'])->name('candidates.import.store');
@@ -118,6 +139,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/profil', [Admin\ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profil', [Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::post('/profil/double-authentification', [Admin\TwoFactorController::class, 'enable'])->middleware('throttle:10,1')->name('two-factor.enable');
+        Route::post('/profil/double-authentification/confirmer', [Admin\TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');
+        Route::post('/profil/double-authentification/annuler', [Admin\TwoFactorController::class, 'cancel'])->name('two-factor.cancel');
+        Route::delete('/profil/double-authentification', [Admin\TwoFactorController::class, 'disable'])->middleware('throttle:10,1')->name('two-factor.disable');
+        Route::post('/profil/double-authentification/codes', [Admin\TwoFactorController::class, 'recoveryCodes'])->middleware('throttle:10,1')->name('two-factor.recovery-codes');
     });
 });
 

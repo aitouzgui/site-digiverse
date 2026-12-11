@@ -17,7 +17,7 @@
     <section id="candidats" class="cand-section {{ $defaultView === '3d' ? 'is-3d' : '' }} hero-ink on-ink relative overflow-hidden {{ $asPageHeading ? 'pt-24 pb-14 sm:pb-20 lg:pt-28 lg:pb-24' : 'py-16 sm:py-24 lg:py-28' }} text-white" aria-labelledby="candidats-title"
              data-candidates data-default-view="{{ $defaultView }}" style="--cat-active: {{ $candidateGroups->first()['color'] ?? $categories[$first]['color'] }}">
         {{-- Choix mémorisé du visiteur appliqué avant le premier affichage (pas de bascule visible). --}}
-        <script>try { var v = localStorage.getItem('digiverse.candidates.view'); if (v === '3d' || v === 'slider') document.currentScript.parentNode.classList.toggle('is-3d', v === '3d'); } catch (e) {}</script>
+        <script @nonce>try { var v = localStorage.getItem('digiverse.candidates.view'); if (v === '3d' || v === 'slider') document.currentScript.parentNode.classList.toggle('is-3d', v === '3d'); } catch (e) {}</script>
         <div class="cand-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
         <div class="relative mx-auto max-w-7xl px-4 sm:px-8">

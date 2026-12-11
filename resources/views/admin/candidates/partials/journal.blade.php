@@ -9,8 +9,8 @@
                     'font-medium',
                     'text-emerald-700' => in_array($log->action, ['publish', 'candidates_published', 'candidate_created'], true),
                     'text-red-700' => in_array($log->action, ['unpublish', 'candidate_deleted', 'candidates_hidden'], true),
-                    'text-amber-700' => $log->action === 'publish_refused',
-                    'text-gray-900' => ! in_array($log->action, ['publish', 'candidates_published', 'candidate_created', 'unpublish', 'candidate_deleted', 'candidates_hidden', 'publish_refused'], true),
+                    'text-amber-700' => in_array($log->action, ['publish_refused', 'password_refused'], true),
+                    'text-gray-900' => ! in_array($log->action, ['publish', 'candidates_published', 'candidate_created', 'unpublish', 'candidate_deleted', 'candidates_hidden', 'publish_refused', 'password_refused'], true),
                 ])>{{ \App\Models\CandidateResultLog::ACTIONS[$log->action] ?? $log->action }}</span>
                 <span class="text-gray-500">· {{ \App\Models\Candidate::CATEGORIES[$log->category]['label'] ?? $log->category }} · {{ $log->created_at->format('d/m/Y H:i:s') }} · {{ $log->user?->email ?? $log->user_email ?? 'inconnu' }}@if ($log->ip) · {{ $log->ip }}@endif</span>
             </p>

@@ -15,13 +15,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B0A12">
     {{-- Filet de sécurité : si app.js ne s'exécute pas (erreur, bloqueur), le contenu .reveal réapparaît. --}}
-    <script>document.documentElement.classList.remove('no-js');setTimeout(function(){if(!window.digiverseReady)document.documentElement.classList.add('no-js')},3000)</script>
+    <script @nonce>document.documentElement.classList.remove('no-js');setTimeout(function(){if(!window.digiverseReady)document.documentElement.classList.add('no-js')},3000)</script>
     <title>@yield('title') — Digiverse</title>
     <meta name="description" content="@yield('meta_description')">
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="icon" type="image/png" href="{{ asset('assets/images/digiverse-icon-64.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/images/digiverse-icon-180.png') }}">
-    <script>
+    <script @nonce>
         window.digiverseI18n = {{ Js::from(['openMenu' => __('Ouvrir le menu'), 'closeMenu' => __('Fermer le menu')]) }};
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

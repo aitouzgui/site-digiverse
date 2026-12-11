@@ -15,7 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B0A12">
     {{-- Filet de sécurité : si app.js ne s'exécute pas (erreur, bloqueur), le contenu .reveal réapparaît. --}}
-    <script>document.documentElement.classList.remove('no-js');setTimeout(function(){if(!window.digiverseReady)document.documentElement.classList.add('no-js')},3000)</script>
+    <script @nonce>document.documentElement.classList.remove('no-js');setTimeout(function(){if(!window.digiverseReady)document.documentElement.classList.add('no-js')},3000)</script>
     <title>@yield('title') — {{ config('site.name') }}</title>
     <meta name="description" content="@yield('description')">
     <link rel="canonical" href="{{ $canonical }}">
@@ -36,7 +36,7 @@
     <meta property="og:site_name" content="{{ config('site.name') }}">
     <meta name="twitter:card" content="summary_large_image">
     @stack('head')
-    <script>
+    <script @nonce>
         // Libellés utilisés par resources/js/app.js (menu mobile)
         window.digiverseI18n = {{ Js::from(['openMenu' => __('Ouvrir le menu'), 'closeMenu' => __('Fermer le menu')]) }};
     </script>

@@ -173,15 +173,15 @@ class CandidatesTest extends TestCase
     {
         $a = $this->candidate(['category' => 'batonnier', 'ballot_order' => 1, 'name_fr' => 'Alpha']);
         $b = $this->candidate(['category' => 'batonnier', 'ballot_order' => 2, 'name_fr' => 'Beta']);
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->resultsManager()->create();
 
         $this->actingAs($admin)->put(route('admin.candidates.results.save'), [
-            'votes' => [$a->id => 120], 'action' => 'publish',
+            'votes' => [$a->id => 120], 'action' => 'publish', 'password' => 'password',
         ])->assertSessionHasErrors('action');
         $this->assertFalse(Candidate::resultsPublished());
 
         $this->actingAs($admin)->put(route('admin.candidates.results.save'), [
-            'votes' => [$a->id => 120, $b->id => 380], 'elected' => [$b->id => '1'], 'action' => 'publish',
+            'votes' => [$a->id => 120, $b->id => 380], 'elected' => [$b->id => '1'], 'action' => 'publish', 'password' => 'password',
         ])->assertSessionHasNoErrors();
         $this->assertTrue(Candidate::resultsPublished());
         $this->assertTrue($b->fresh()->is_elected);
@@ -243,7 +243,7 @@ class CandidatesTest extends TestCase
         $this->candidate(['category' => 'batonnier', 'name_fr' => 'Au Bulletin']);
         $this->candidate(['category' => 'conseil', 'name_fr' => 'Autre Categorie']);
 
-        $this->actingAs(User::factory()->admin()->create())->get(route('admin.candidates.results'))
+        $this->actingAs(User::factory()->resultsManager()->create())->get(route('admin.candidates.results'))
             ->assertOk()
             ->assertSee('Au Bulletin')->assertDontSee('Autre Categorie')
             ->assertSee('Enregistrer et publier');
@@ -252,11 +252,11 @@ class CandidatesTest extends TestCase
     public function test_every_results_operation_is_logged_with_its_author_and_changes(): void
     {
         $a = $this->candidate(['category' => 'batonnier', 'ballot_order' => 1, 'name_fr' => 'Alpha']);
-        $admin = User::factory()->admin()->create(['email' => 'scrutateur@example.ma']);
+        $admin = User::factory()->resultsManager()->create(['email' => 'scrutateur@example.ma']);
 
-        $this->actingAs($admin)->put(route('admin.candidates.results.save'), ['votes' => [], 'action' => 'publish']);
-        $this->actingAs($admin)->put(route('admin.candidates.results.save'), ['votes' => [$a->id => 42], 'elected' => [$a->id => '1'], 'action' => 'publish']);
-        $this->actingAs($admin)->put(route('admin.candidates.results.save'), ['votes' => [$a->id => 42], 'elected' => [$a->id => '1'], 'action' => 'unpublish']);
+        $this->actingAs($admin)->put(route('admin.candidates.results.save'), ['votes' => [], 'action' => 'publish', 'password' => 'password']);
+        $this->actingAs($admin)->put(route('admin.candidates.results.save'), ['votes' => [$a->id => 42], 'elected' => [$a->id => '1'], 'action' => 'publish', 'password' => 'password']);
+        $this->actingAs($admin)->put(route('admin.candidates.results.save'), ['votes' => [$a->id => 42], 'elected' => [$a->id => '1'], 'action' => 'unpublish', 'password' => 'password']);
 
         $logs = \App\Models\CandidateResultLog::orderBy('id')->get();
         $this->assertSame(['publish_refused', 'publish', 'unpublish'], $logs->pluck('action')->all());
@@ -377,7 +377,7 @@ class CandidatesTest extends TestCase
         $man = $this->candidate(['council_category_id' => $category->id, 'ballot_order' => 1]);
         $other = $this->candidate(['council_category_id' => $category->id, 'ballot_order' => 2]);
         $woman = $this->candidate(['council_category_id' => $category->id, 'list' => 'women', 'ballot_order' => 1]);
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->resultsManager()->create();
         $votes = [$man->id => 30, $other->id => 20, $woman->id => 10];
 
         $this->actingAs($admin)->put(route('admin.candidates.results.save'), ['votes' => $votes, 'elected' => [$man->id => 1, $other->id => 1], 'action' => 'save'])
@@ -430,7 +430,7 @@ class CandidatesTest extends TestCase
         $this->candidate(['council_category_id' => $category->id, 'ballot_order' => 2]);
 
         // Voix partielles, aucun élu coché : pas d'alerte.
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->resultsManager()->create())
             ->put(route('admin.candidates.results.save'), ['votes' => [$first->id => 12], 'action' => 'save'])
             ->assertSessionHas('warnings', []);
     }
@@ -493,5 +493,17 @@ class CandidatesTest extends TestCase
             ->assertSee('Inscrit au barreau depuis 2004')
             ->assertSee('<div data-since>Inscrit au barreau depuis 1999</div>', false);
         $this->get('/ar')->assertOk()->assertSee('مسجَّل في الهيئة بتاريخ 12 مارس 2004');
+    }
+
+    public function test_admin_search_treats_percent_and_underscore_literally(): void
+    {
+        $this->candidate(['name_fr' => 'KARIM CHRAIBI', 'ballot_order' => 1]);
+        $this->candidate(['name_fr' => 'SARA_TEST', 'ballot_order' => 2]);
+        $this->candidate(['name_fr' => 'TAUX 100%', 'ballot_order' => 3]);
+
+        $this->assertSame(['KARIM CHRAIBI'], Candidate::search('chra')->pluck('name_fr')->all());
+        $this->assertSame(['SARA_TEST'], Candidate::search('_')->pluck('name_fr')->all());
+        $this->assertSame(['TAUX 100%'], Candidate::search('%')->pluck('name_fr')->all());
+        $this->assertSame([], Candidate::search('!')->pluck('name_fr')->all());
     }
 }

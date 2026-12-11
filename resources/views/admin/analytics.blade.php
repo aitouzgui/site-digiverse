@@ -205,7 +205,7 @@
         <p class="mt-6 text-xs text-gray-500">Source : Google Analytics 4. Seuls les visiteurs ayant accepté la mesure d’audience sont comptabilisés.</p>
 
         @push('scripts')
-            <script>
+            <script @nonce>
                 // Infobulle + réticule sur la courbe des utilisateurs.
                 (() => {
                     const data = @js(collect($daily)->map(fn ($d) => [

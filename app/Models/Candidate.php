@@ -55,6 +55,24 @@ class Candidate extends Model
         return $query->where('is_published', true);
     }
 
+    /** Recherche de l'admin : nom (français ou arabe), matricule ou numéro d'ordre exact. */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (blank($term)) {
+            return $query;
+        }
+
+        // « % » et « _ » tapés par l'admin sont cherchés tels quels, pas comme jokers.
+        // « ! » sert de caractère d'échappement : même syntaxe sous MySQL et SQLite.
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+
+        return $query->where(fn (Builder $q) => $q
+            ->whereRaw("name_fr like ? escape '!'", [$like])
+            ->orWhereRaw("name_ar like ? escape '!'", [$like])
+            ->orWhereRaw("matricule like ? escape '!'", [$like])
+            ->when(ctype_digit($term), fn (Builder $q) => $q->orWhere('ballot_order', (int) $term)));
+    }
+
     public function scopeInBallotOrder(Builder $query): Builder
     {
         return $query->orderBy('ballot_order')->orderBy('name_fr');

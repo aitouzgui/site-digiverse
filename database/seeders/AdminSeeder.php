@@ -49,7 +49,8 @@ class AdminSeeder extends Seeder
         $generated = blank($password);
         $password = $generated ? Str::password(16, symbols: false) : $password;
 
-        User::create(['name' => $name, 'email' => $email, 'password' => $password, 'is_admin' => true]);
+        // Premier compte : il gère aussi les administrateurs et les résultats du scrutin (et accorde ces droits).
+        User::create(['name' => $name, 'email' => $email, 'password' => $password, 'is_admin' => true, 'can_manage_results' => true, 'can_manage_users' => true]);
 
         $this->info("Administrateur {$email} créé. Connexion : ".route('admin.login'));
         if ($generated) {

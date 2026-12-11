@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DemoRequest;
+use App\Support\FormGuard;
 use App\Support\LeadNotifier;
 use App\Support\Locales;
 use Illuminate\Http\Request;
@@ -14,9 +15,9 @@ class DemoRequestController extends Controller
 {
     public function store(Request $request)
     {
-        // Honeypot anti-spam : si ce champ caché est rempli, c'est un bot.
-        // On simule un succès pour ne pas lui signaler le rejet.
-        if ($request->filled('website')) {
+        // Anti-spam (champ piège, jeton d'affichage, délai minimal) : on simule un succès
+        // pour ne pas signaler le rejet au robot.
+        if (FormGuard::isSpam($request)) {
             return redirect()->to(Locales::route('home'))->with('demo_success', true)->withFragment('demo');
         }
 
@@ -37,6 +38,11 @@ class DemoRequestController extends Controller
         }
 
         $validated = $validator->validated();
+
+        // Envoi identique déjà reçu (double clic, rejeu) : même réponse, rien de plus en base.
+        if (FormGuard::isDuplicate('demo', $validated['email'], $validated['company']."\n".($validated['message'] ?? ''))) {
+            return redirect()->to(Locales::route('home'))->with('demo_success', true)->withFragment('demo');
+        }
 
         $demoRequest = DemoRequest::create([...$validated, 'locale' => app()->getLocale()]);
 

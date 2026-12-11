@@ -133,6 +133,8 @@ class BackofficeReviewTest extends TestCase
         $this->make('Alpha', 1);
         $this->actingAs($this->admin)->get(route('admin.candidates.results'))->assertOk()
             ->assertSee('<div class="overflow-x-auto">', false)
-            ->assertSee('sm:w-24 sm:px-5 sm:text-start">Élu(e)</th>', false);
+            // En-tête triable : la colonne garde sa largeur resserrée sur mobile.
+            ->assertSee('w-14 px-3 text-center sm:w-24 sm:px-5 sm:text-start', false)
+            ->assertSee('data-sort-key="elected"', false);
     }
 }

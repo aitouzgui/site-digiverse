@@ -18,12 +18,19 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user = $request->user();
+        // L'email est l'identifiant de connexion : le changer exige le mot de passe actuel,
+        // comme le changement de mot de passe (session laissée ouverte ou volée).
+        $emailChanged = Str::lower(trim((string) $request->input('email'))) !== Str::lower($user->email);
 
         $validated = $request->validate([
             'name'             => 'required|string|max:255',
             'email'            => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'current_password' => 'nullable|required_with:password|current_password',
+            'current_password' => ['nullable', Rule::requiredIf($emailChanged), 'required_with:password', 'current_password'],
             'password'         => ['nullable', 'confirmed', Password::min(10)],
+        ], [
+            'current_password.required'     => 'Saisissez votre mot de passe actuel pour changer d’email ou de mot de passe.',
+            'current_password.required_with' => 'Saisissez votre mot de passe actuel pour changer d’email ou de mot de passe.',
+            'current_password.current_password' => 'Mot de passe actuel incorrect.',
         ]);
 
         $user->fill(['name' => $validated['name'], 'email' => $validated['email']]);

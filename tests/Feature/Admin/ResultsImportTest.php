@@ -26,7 +26,7 @@ class ResultsImportTest extends TestCase
     {
         parent::setUp();
         Setting::set('candidates_category', 'conseil');
-        $this->admin = User::factory()->admin()->create();
+        $this->admin = User::factory()->resultsManager()->create();
         $this->catA = CouncilCategory::create(['name_fr' => 'Catégorie A', 'name_ar' => 'الفئة أ', 'seats' => 2]);
         foreach ([['Alpha', 'general', 1, '00101'], ['Beta', 'general', 2, '00102'], ['Gamma', 'women', 1, 'B-7']] as [$name, $list, $order, $matricule]) {
             Candidate::create(['category' => 'conseil', 'council_category_id' => $this->catA->id, 'list' => $list, 'matricule' => $matricule,

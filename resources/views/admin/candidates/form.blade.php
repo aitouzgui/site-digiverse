@@ -143,7 +143,7 @@
             </section>
         </div>
     </form>
-    <script>
+    <script @nonce>
         // Catégorie du Conseil et liste : sans objet pour le bâtonnier (élu seul, liste unique).
         (function () {
             var stage = document.getElementById('category');

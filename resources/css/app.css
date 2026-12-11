@@ -319,9 +319,10 @@ body { font-family: 'Inter Variable', system-ui, sans-serif; }
 @media (max-width: 767px) {
     .whatsapp-widget, #back-to-top { transition: bottom 0.3s ease, opacity 0.3s ease, transform 0.3s ease; }
     body.has-mobile-cta .whatsapp-widget { bottom: 88px; }
-    /* Barre « Demander une démo » affichée : on ne garde que WhatsApp au-dessus d'elle,
-       pour ne pas empiler trois éléments flottants sur le texte. */
-    body.has-mobile-cta #back-to-top { opacity: 0; pointer-events: none; visibility: hidden; }
+    /* Pas de « retour en haut » sur mobile : avec la barre « Demander une démo », il ferait
+       trois éléments flottants ; sans elle (démo, contact, FAQ), il recouvrait les boutons
+       alignés à droite (« + » de la FAQ, bouton d'envoi des formulaires). */
+    #back-to-top { opacity: 0; pointer-events: none; visibility: hidden; }
     body.cookie-banner-open .whatsapp-widget,
     body.cookie-banner-open #mobile-cta,
     body.cookie-banner-open #back-to-top { visibility: hidden; }
@@ -368,7 +369,8 @@ html:lang(ar) body * { letter-spacing: normal !important; }
 html:lang(ar) .font-display, html:lang(ar) .h-display, html:lang(ar) .h-section { font-family: 'Cairo Variable', system-ui, sans-serif; line-height: 1.3; }
 html:lang(ar) .h-display { font-weight: 800; }
 html:lang(ar) .mono:not([dir=ltr]) { font-family: 'Cairo Variable', system-ui, sans-serif; text-transform: none; }
-html:lang(ar) .eyebrow { font-family: 'Cairo Variable', system-ui, sans-serif; font-size: .875rem; }
+/* L'arabe en 14 px graisse 500 paraissait fin et pâle : corps plus grand, plus gras. */
+html:lang(ar) .eyebrow { font-family: 'Cairo Variable', system-ui, sans-serif; font-size: 1rem; font-weight: 700; line-height: 1.4; }
 html:lang(ar) .hero-highlight { line-height: 1.5; padding-bottom: 0.15em; }
 
 /* ================================================================

@@ -29,9 +29,11 @@
 
 @section('content')
     {{-- En-tête : contexte + actions --}}
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-gray-500">Élections du Barreau des avocats de Casablanca, organisées par {{ config('site.name') }}.</p>
-        <div class="flex flex-wrap gap-2">
+    {{-- Les boutons restent groupés sur une ligne (« Nouveau candidat » à droite) ; le texte passe
+         au-dessus tant que l'écran est trop étroit pour les deux côte à côte. --}}
+    <div class="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
+        <p class="min-w-0 text-sm text-gray-500">Élections du Barreau des avocats de Casablanca, organisées par {{ config('site.name') }}.</p>
+        <div class="flex flex-wrap items-center gap-2 2xl:shrink-0 [&>a:last-child]:ms-auto 2xl:[&>a:last-child]:ms-0">
             <a href="{{ route('admin.council-categories.index') }}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
                 Catégories du Conseil
@@ -78,13 +80,14 @@
         {{-- Liste des candidats --}}
         <section aria-labelledby="liste-title" class="min-w-0">
             <h2 id="liste-title" class="sr-only">Liste des candidats</h2>
-            <nav class="flex gap-1 overflow-x-auto" aria-label="Filtrer par catégorie">
+            <div class="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
+            <nav class="flex min-w-0 gap-1 overflow-x-auto" aria-label="Filtrer par catégorie">
                 @foreach (['' => 'Toutes'] + collect(Candidate::CATEGORIES)->map(fn ($c) => $c['label'])->all() as $code => $label)
                     @php
                         $active = (string) $category === (string) $code;
                         $n = $code === '' ? $counts->sum('total') : (int) ($counts[$code]->total ?? 0);
                     @endphp
-                    <a href="{{ route('admin.candidates.index', array_filter(['category' => $code])) }}" @if ($active) aria-current="page" @endif
+                    <a href="{{ route('admin.candidates.index', array_filter(['category' => $code, 'q' => $search])) }}" @if ($active) aria-current="page" @endif
                        @class([
                            'inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition',
                            'bg-gray-900 text-white' => $active,
@@ -95,6 +98,8 @@
                     </a>
                 @endforeach
             </nav>
+                @include('admin.partials.search', ['placeholder' => 'Nom, matricule, n° d’ordre…', 'keep' => ['category', 'council_category']])
+            </div>
 
             {{-- Conseil : une catégorie à la fois si besoin. --}}
             @if ($councilTabs->isNotEmpty())
@@ -103,7 +108,7 @@
                         ->concat($councilTabs->map(fn ($c) => [(string) $c->id, $c->name_fr, $c->candidates_count]))
                         ->when($uncategorized, fn ($tabs) => $tabs->push(['none', 'Sans catégorie', $uncategorized])) as [$value, $label, $n])
                         @php $active = (string) $councilFilter === $value; @endphp
-                        <a href="{{ route('admin.candidates.index', array_filter(['category' => 'conseil', 'council_category' => $value])) }}" @if ($active) aria-current="page" @endif
+                        <a href="{{ route('admin.candidates.index', array_filter(['category' => 'conseil', 'council_category' => $value, 'q' => $search])) }}" @if ($active) aria-current="page" @endif
                            @class([
                                'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition',
                                'bg-primary-50 text-primary-800 ring-1 ring-inset ring-primary-200' => $active,
@@ -188,8 +193,13 @@
                                 </tr>
                             @empty
                                 <tr><td colspan="4" class="px-5 py-14 text-center text-gray-500">
-                                    Aucun candidat pour le moment.
-                                    <a href="{{ route('admin.candidates.create', array_filter(['category' => $category])) }}" class="font-medium text-primary-700 hover:underline">Ajouter le premier candidat</a>
+                                    @if (filled($search))
+                                        Aucun candidat ne correspond à « {{ $search }} ».
+                                        <a href="{{ route('admin.candidates.index', array_filter(['category' => $category, 'council_category' => $councilFilter])) }}" class="font-medium text-primary-700 hover:underline">Effacer la recherche</a>
+                                    @else
+                                        Aucun candidat pour le moment.
+                                        <a href="{{ route('admin.candidates.create', array_filter(['category' => $category])) }}" class="font-medium text-primary-700 hover:underline">Ajouter le premier candidat</a>
+                                    @endif
                                 </td></tr>
                             @endforelse
                         </tbody>
@@ -197,7 +207,7 @@
                 </div>
             </div>
             </form>
-            <script>
+            <script @nonce>
                 (function () {
                     var form = document.querySelector('[data-bulk]');
                     if (! form) return;

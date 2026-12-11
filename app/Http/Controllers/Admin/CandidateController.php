@@ -26,6 +26,7 @@ class CandidateController extends Controller
         // Sous-filtre du Conseil : une catégorie (id) ou « none » (sans catégorie).
         $councilFilter = $category === 'conseil' ? $request->query('council_category') : null;
         $councilFilter = $councilFilter === 'none' || ($councilFilter && CouncilCategory::whereKey($councilFilter)->exists()) ? $councilFilter : null;
+        $search = is_string($request->query('q')) ? trim($request->query('q')) : null;
 
         // Ordre du bulletin : bâtonnier, puis chaque catégorie du Conseil (sans catégorie en
         // dernier), liste générale avant liste des femmes, puis numéro d'ordre.
@@ -37,6 +38,7 @@ class CandidateController extends Controller
             ->when($category, fn ($q) => $q->where('category', $category))
             ->when($councilFilter === 'none', fn ($q) => $q->whereNull('council_category_id'))
             ->when($councilFilter && $councilFilter !== 'none', fn ($q) => $q->where('council_category_id', $councilFilter))
+            ->search($search)
             ->get()
             ->sortBy([
                 fn ($a, $b) => ($stageRank[$a->category] ?? 99) <=> ($stageRank[$b->category] ?? 99),
@@ -50,6 +52,7 @@ class CandidateController extends Controller
             'candidates'   => $candidates,
             'category'     => $category,
             'councilFilter' => $councilFilter,
+            'search'       => $search,
             'councilTabs'  => $category === 'conseil'
                 ? CouncilCategory::ordered()->withCount('candidates')->get(['id', 'name_fr'])
                 : collect(),

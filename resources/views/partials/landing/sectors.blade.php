@@ -19,7 +19,7 @@
                 <p class="lead reveal mt-6 text-ink-300" style="--d:2">{{ __('Nous ne livrons pas un logiciel générique : chaque secteur a ses règles, ses délais et son vocabulaire. Nos produits les parlent.') }}</p>
             </div>
 
-            <div class="mt-14 grid gap-8 lg:grid-cols-[340px_1fr] lg:gap-12">
+            <div class="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[340px_1fr] lg:gap-12">
                 <div id="eco-tabs" role="tablist" aria-label="{{ __('Secteurs') }}" aria-orientation="vertical" class="reveal flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
                     @foreach (array_values($sectors) as $i => [$icon, $name, $who])
                     <button type="button" role="tab" id="eco-tab-{{ $i }}" aria-controls="eco-panel-{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" tabindex="{{ $i === 0 ? '0' : '-1' }}"
