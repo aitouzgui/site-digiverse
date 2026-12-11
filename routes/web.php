@@ -10,8 +10,8 @@ use App\Support\SeoPages;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
-// Pages publiques, déclinées par langue : français à la racine, arabe sous /ar
-// (noms de routes « home », « ar.home », etc. — voir App\Support\Locales).
+// Pages publiques, déclinées par langue : arabe à la racine, français sous /fr
+// (noms de routes « home », « fr.home », etc. — voir App\Support\Locales).
 foreach (Locales::SUPPORTED as $data) {
     Route::prefix($data['prefix'])
         ->name($data['prefix'] === '' ? '' : $data['prefix'].'.')
@@ -40,6 +40,14 @@ foreach (Locales::SUPPORTED as $data) {
             Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
         });
 }
+
+// Anciennes adresses arabes (/ar/…, avant le passage de l'arabe à la racine) : redirection
+// permanente vers la même page à la racine, pour les liens et le référencement existants.
+Route::get('/'.Locales::LEGACY_PREFIX.'/{path?}', function (?string $path = null) {
+    $query = request()->getQueryString();
+
+    return redirect('/'.ltrim((string) $path, '/').($query ? '?'.$query : ''), 301);
+})->where('path', '.*');
 
 Route::post('/demo-request', [DemoRequestController::class, 'store'])
     ->middleware('throttle:public-forms')

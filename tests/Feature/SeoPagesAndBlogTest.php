@@ -53,7 +53,7 @@ class SeoPagesAndBlogTest extends TestCase
 
     public function test_home_links_to_solution_pages_and_sitemap_lists_them(): void
     {
-        $this->get('/')->assertSee(SeoPages::url('vote'))->assertSee(SeoPages::url('boutique'));
+        $this->get('/fr')->assertSee(SeoPages::url('vote'))->assertSee(SeoPages::url('boutique'));
 
         $sitemap = $this->get('/sitemap.xml')->assertOk();
         foreach ($this->locales() as $locale) {
@@ -63,17 +63,17 @@ class SeoPagesAndBlogTest extends TestCase
 
     public function test_empty_blog_is_hidden_from_navigation_and_sitemap(): void
     {
-        $blogLoc = '<loc>'.route('blog.index').'</loc>';
+        $blogLoc = '<loc>'.route('fr.blog.index').'</loc>';
 
-        $this->get('/')->assertDontSee('href="'.route('blog.index').'"', false);
+        $this->get('/fr')->assertDontSee('href="'.route('fr.blog.index').'"', false);
         $this->get('/sitemap.xml')->assertDontSee($blogLoc, false);
-        $this->get('/blog')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $this->get('/fr/blog')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
 
         $this->makePost();
 
-        $this->get('/')->assertSee('href="'.route('blog.index').'"', false);
+        $this->get('/fr')->assertSee('href="'.route('fr.blog.index').'"', false);
         $this->get('/sitemap.xml')->assertSee($blogLoc, false);
-        $this->get('/blog')->assertDontSee('noindex', false);
+        $this->get('/fr/blog')->assertDontSee('noindex', false);
     }
 
     // ── Blog public ──────────────────────────────────────────
@@ -82,7 +82,7 @@ class SeoPagesAndBlogTest extends TestCase
     {
         $post = $this->makePost();
 
-        $this->get('/blog')->assertOk()->assertSee('Organiser un vote en ligne');
+        $this->get('/fr/blog')->assertOk()->assertSee('Organiser un vote en ligne');
         $this->get($post->url())
             ->assertOk()
             ->assertSee('<h2>Intertitre</h2>', false)
@@ -96,12 +96,12 @@ class SeoPagesAndBlogTest extends TestCase
         $this->makePost(['slug' => 'programme', 'published_at' => now()->addWeek()]);
         $this->makePost(['slug' => 'en-arabe', 'locale' => 'ar']);
 
+        $this->get('/fr/blog/brouillon')->assertNotFound();
+        $this->get('/fr/blog/programme')->assertNotFound();
         $this->get('/blog/brouillon')->assertNotFound();
-        $this->get('/blog/programme')->assertNotFound();
-        $this->get('/blog/en-arabe')->assertNotFound();
-        if (in_array('ar', $this->locales(), true)) {
-            $this->get('/ar/blog/en-arabe')->assertOk();
-        }
+        $this->get('/blog/en-arabe')->assertOk();
+        // Article d'une autre langue (ancien lien) : redirigé vers son adresse.
+        $this->get('/fr/blog/en-arabe')->assertRedirect('/blog/en-arabe')->assertStatus(301);
         $this->get('/sitemap.xml')->assertDontSee('brouillon')->assertDontSee('programme');
     }
 
@@ -117,7 +117,7 @@ class SeoPagesAndBlogTest extends TestCase
         $this->requiresArabic();
         $post = $this->makePost();
 
-        $this->get($post->url())->assertSee('href="'.route('ar.blog.index').'"', false);
+        $this->get($post->url())->assertSee('href="'.route('blog.index').'"', false);
     }
 
     // ── Back office ──────────────────────────────────────────
@@ -160,5 +160,34 @@ class SeoPagesAndBlogTest extends TestCase
         $this->actingAs($admin)->post(route('admin.posts.store'), [
             'locale' => 'ar', 'title' => 'آخر', 'slug' => 'meme-adresse', 'body' => 'x', 'status' => 'draft',
         ])->assertSessionHasNoErrors();
+    }
+
+    // ── Arabe, langue par défaut ─────────────────────────────
+
+    public function test_arabic_is_served_at_the_root_and_french_under_fr(): void
+    {
+        $this->get('/')->assertOk()->assertSee('<html lang="ar" dir="rtl"', false)
+            ->assertSee('hreflang="x-default" href="'.route('home').'"', false);
+        $this->get('/fr')->assertOk()->assertSee('<html lang="fr" dir="ltr"', false)
+            ->assertSee('href="#demo"', false); // ancres de l'accueil français restées locales
+        $this->get(route('fr.about'))->assertOk()->assertSee('lang="fr"', false);
+    }
+
+    public function test_old_arabic_addresses_redirect_permanently_to_the_root(): void
+    {
+        $this->get('/ar')->assertStatus(301)->assertRedirect('/');
+        $this->get('/ar/a-propos')->assertStatus(301)->assertRedirect('/a-propos');
+        $this->get('/ar/blog?page=2')->assertStatus(301)->assertRedirect('/blog?page=2');
+    }
+
+    public function test_the_back_office_stays_in_french(): void
+    {
+        $admin = \App\Models\User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get(route('admin.posts.create'))->assertOk()->assertSee('<html lang="fr"', false);
+        // Article arabe invalide : messages de validation en français malgré « locale=ar ».
+        $this->actingAs($admin)->from(route('admin.posts.create'))->followingRedirects()
+            ->post(route('admin.posts.store'), ['locale' => 'ar', 'title' => '', 'body' => '', 'status' => 'draft'])
+            ->assertSee('est obligatoire');
     }
 }

@@ -7,7 +7,7 @@
 
     <!-- Bouton « Parler à un expert » fixe sur mobile (affiché par resources/js/app.js) -->
     <div id="mobile-cta" class="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-950/90 px-4 pt-3 backdrop-blur-xl" inert>
-        <a href="{{ request()->routeIs('home') ? '' : Locales::route('home') }}#demo" class="btn btn-signal w-full">
+        <a href="{{ Locales::isHome() ? '' : Locales::route('home') }}#demo" class="btn btn-signal w-full">
             {{ __('Parler à un expert') }}
             <svg class="btn-arrow w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
         </a>

@@ -43,14 +43,14 @@ class GoogleAnalyticsTest extends TestCase
 
     public function test_measurement_id_set_in_back_office_is_used_on_public_site(): void
     {
-        $this->get('/')->assertDontSee('cookie-banner');
+        $this->get('/fr')->assertDontSee('cookie-banner');
 
         $this->actingAs(User::factory()->admin()->create())
             ->put(route('admin.settings.update'), ['ga_measurement_id' => 'g-abc12345'])
             ->assertSessionHasNoErrors();
 
         $this->assertSame('G-ABC12345', Setting::get('ga_measurement_id'));
-        $this->get('/')->assertSee('cookie-banner')->assertSee('G-ABC12345');
+        $this->get('/fr')->assertSee('cookie-banner')->assertSee('G-ABC12345');
     }
 
     public function test_invalid_settings_are_rejected(): void

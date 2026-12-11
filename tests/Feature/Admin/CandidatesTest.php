@@ -36,7 +36,7 @@ class CandidatesTest extends TestCase
     {
         $this->candidate(['is_published' => false, 'name_fr' => 'Brouillon Caché']);
 
-        $this->get('/')->assertOk()->assertDontSee('id="candidats"', false)->assertDontSee('Brouillon Caché');
+        $this->get('/fr')->assertOk()->assertDontSee('id="candidats"', false)->assertDontSee('Brouillon Caché');
     }
 
     public function test_only_the_chosen_category_is_shown_in_ballot_order(): void
@@ -47,21 +47,21 @@ class CandidatesTest extends TestCase
         $this->candidate(['category' => 'batonnier', 'ballot_order' => 2, 'name_fr' => 'Non Publié', 'is_published' => false]);
 
         // Par défaut : le bâtonnier seul.
-        $this->get('/')->assertOk()
+        $this->get('/fr')->assertOk()
             ->assertSee('id="candidats"', false)
             ->assertSee('href="#candidats"', false)
             ->assertSee('Les candidats au bâtonnat')
             ->assertSee('Candidat Batonnier')
             ->assertDontSee('Premier Membre')
             ->assertDontSee('Non Publié');
-        $this->get('/ar')->assertOk()->assertSee('مرشح النقيب')->assertSee('المرشحون لمنصب النقيب');
+        $this->get('/')->assertOk()->assertSee('مرشح النقيب')->assertSee('المرشحون لمنصب النقيب');
 
         // Bascule sur les membres du Conseil de l'Ordre.
         $this->actingAs(User::factory()->admin()->create())
             ->put(route('admin.candidates.settings'), ['section_enabled' => '1', 'category' => 'conseil'])
             ->assertSessionHasNoErrors();
 
-        $this->get('/')->assertOk()
+        $this->get('/fr')->assertOk()
             ->assertSee('Les candidats au Conseil de l’Ordre')
             ->assertSeeInOrder(['Premier Membre', 'Second Membre'])
             ->assertDontSee('Candidat Batonnier');
@@ -71,7 +71,7 @@ class CandidatesTest extends TestCase
     {
         $this->candidate(['category' => 'conseil']);
 
-        $this->get('/')->assertDontSee('id="candidats"', false);
+        $this->get('/fr')->assertDontSee('id="candidats"', false);
     }
 
     public function test_section_can_be_switched_off(): void
@@ -81,7 +81,7 @@ class CandidatesTest extends TestCase
 
         $this->actingAs($admin)->put(route('admin.candidates.settings'), ['section_enabled' => '0', 'category' => 'batonnier'])->assertRedirect();
 
-        $this->get('/')->assertDontSee('id="candidats"', false);
+        $this->get('/fr')->assertDontSee('id="candidats"', false);
     }
 
     public function test_admin_creates_a_candidate_with_a_photo(): void
@@ -146,10 +146,10 @@ class CandidatesTest extends TestCase
         \App\Models\Setting::set('candidates_election_date', '2027-03-15');
 
         $this->travelTo('2027-03-15 22:00');
-        $this->get('/')->assertSee('id="candidats"', false);
+        $this->get('/fr')->assertSee('id="candidats"', false);
 
         $this->travelTo('2027-03-16 08:00');
-        $this->get('/')->assertDontSee('id="candidats"', false)->assertDontSee('href="#candidats"', false)
+        $this->get('/fr')->assertDontSee('id="candidats"', false)->assertDontSee('href="#candidats"', false)
             ->assertSee('id="resultats"', false);
     }
 
@@ -159,7 +159,7 @@ class CandidatesTest extends TestCase
         \App\Models\Setting::set('candidates_election_date', '2027-03-15');
         $this->travelTo('2027-03-01');
 
-        $html = $this->get('/')->assertOk()
+        $html = $this->get('/fr')->assertOk()
             ->assertSee('Les élections du Barreau des avocats de Casablanca sont organisées par Digiverse.')
             ->assertSee('Les résultats seront publiés sur ce site à la clôture du vote, le 15 mars 2027.')
             ->getContent();
@@ -193,7 +193,7 @@ class CandidatesTest extends TestCase
         $this->candidate(['category' => 'batonnier', 'ballot_order' => 2, 'name_fr' => 'Beta', 'votes' => 380, 'is_elected' => true]);
         \App\Models\Setting::set('candidates_results_published', '1');
 
-        $html = $this->get('/')->assertOk()
+        $html = $this->get('/fr')->assertOk()
             ->assertSee('id="resultats"', false)->assertDontSee('id="candidats"', false)
             ->assertSee('href="#resultats"', false)
             ->assertSee('76,0 %')
@@ -208,20 +208,20 @@ class CandidatesTest extends TestCase
         \App\Models\Setting::set('candidates_election_date', '2027-03-15');
         $this->travelTo('2027-03-16');
 
-        $this->get('/')->assertSee('Dépouillement en cours')->assertDontSee('id="candidats"', false);
-        $this->get(route('ar.home'))->assertSee('الفرز جارٍ');
+        $this->get('/fr')->assertSee('Dépouillement en cours')->assertDontSee('id="candidats"', false);
+        $this->get(route('home'))->assertSee('الفرز جارٍ');
     }
 
     public function test_default_presentation_is_chosen_in_the_back_office(): void
     {
         $this->candidate(['category' => 'batonnier']);
-        $this->get('/')->assertSee('data-default-view="slider"', false)->assertSee('data-cand-view="3d"', false);
+        $this->get('/fr')->assertSee('data-default-view="slider"', false)->assertSee('data-cand-view="3d"', false);
 
         $this->actingAs(User::factory()->admin()->create())->put(route('admin.candidates.settings'), [
             'section_enabled' => '1', 'category' => 'batonnier', 'view' => '3d',
         ])->assertSessionHasNoErrors();
 
-        $this->get('/')->assertSee('data-default-view="3d"', false)->assertSee('cand-section is-3d', false);
+        $this->get('/fr')->assertSee('data-default-view="3d"', false)->assertSee('cand-section is-3d', false);
     }
 
     public function test_switching_category_after_publication_never_shows_missing_votes_as_results(): void
@@ -230,10 +230,10 @@ class CandidatesTest extends TestCase
         $this->candidate(['category' => 'conseil', 'name_fr' => 'Sans Voix']); // voix non saisies
         \App\Models\Setting::set('candidates_results_published', '1');
 
-        $this->get('/')->assertSee('id="resultats"', false)->assertSee('250 voix');
+        $this->get('/fr')->assertSee('id="resultats"', false)->assertSee('250 voix');
 
         \App\Models\Setting::set('candidates_category', 'conseil');
-        $this->get('/')->assertOk()
+        $this->get('/fr')->assertOk()
             ->assertSee('Dépouillement en cours')
             ->assertDontSee('0 voix');
     }
@@ -270,7 +270,7 @@ class CandidatesTest extends TestCase
 
     public function test_pages_send_a_content_security_policy(): void
     {
-        $csp = $this->get('/')->headers->get('Content-Security-Policy');
+        $csp = $this->get('/fr')->headers->get('Content-Security-Policy');
 
         $this->assertStringContainsString("object-src 'none'", $csp);
         $this->assertStringContainsString("frame-ancestors 'self'", $csp);
@@ -330,13 +330,13 @@ class CandidatesTest extends TestCase
         $this->candidate(['name_fr' => 'Premier A', 'council_category_id' => $one->id]);
         $this->candidate(['name_fr' => 'Premier B', 'council_category_id' => $two->id]);
 
-        $this->get('/')->assertOk()
+        $this->get('/fr')->assertOk()
             ->assertSee('id="cand-tab-cat-'.$one->id.'"', false)
             ->assertSee('id="cand-tab-cat-'.$two->id.'"', false)
             ->assertSeeInOrder(['Catégorie A', 'Catégorie B'])
             ->assertSee('Nombre d&#039;élus : 9', false)
             ->assertSee('Conseil de l’Ordre · Catégorie A');
-        $this->get('/ar')->assertSee('عدد المنتخبين: 9');
+        $this->get('/')->assertSee('عدد المنتخبين: 9');
     }
 
     public function test_results_are_ranked_within_each_council_category(): void
@@ -349,7 +349,7 @@ class CandidatesTest extends TestCase
         $this->candidate(['name_fr' => 'B seul', 'council_category_id' => $two->id, 'ballot_order' => 1, 'votes' => 5]);
         \App\Models\Setting::set('candidates_results_published', '1');
 
-        $this->get('/')->assertOk()->assertSeeInOrder(['Catégorie A', 'A fort', 'A faible', 'Catégorie B', 'B seul']);
+        $this->get('/fr')->assertOk()->assertSeeInOrder(['Catégorie A', 'A fort', 'A faible', 'Catégorie B', 'B seul']);
     }
 
     public function test_council_categories_are_managed_and_cannot_be_deleted_with_candidates(): void
@@ -459,11 +459,11 @@ class CandidatesTest extends TestCase
         $this->candidate(['name_fr' => 'Avec Matricule', 'matricule' => '02007']);
         $this->candidate(['name_fr' => 'Sans Matricule', 'matricule' => null, 'ballot_order' => 2]);
 
-        $this->get('/')->assertOk()
+        $this->get('/fr')->assertOk()
             ->assertSee('<span class="cand-matricule">Matricule <bdi dir="ltr">02007</bdi></span>', false)
             ->assertSee('<div data-matricule>Matricule 02007</div>', false)
             ->assertSee('<div data-matricule></div>', false);
-        $this->get('/ar')->assertOk()->assertSee('رقم التسجيل <bdi dir="ltr">02007</bdi>', false);
+        $this->get('/')->assertOk()->assertSee('رقم التسجيل <bdi dir="ltr">02007</bdi>', false);
     }
 
     public function test_equal_votes_are_ranked_by_registration_date_then_matricule(): void
@@ -488,11 +488,11 @@ class CandidatesTest extends TestCase
         $this->candidate(['name_fr' => 'Daté', 'registered_at' => '2004-03-12']);
         $this->candidate(['name_fr' => 'Année seule', 'registered_at' => null, 'bar_since' => 1999, 'ballot_order' => 2]);
 
-        $this->get('/')->assertOk()
+        $this->get('/fr')->assertOk()
             ->assertSee('<div data-since>Inscrit au barreau le 12 mars 2004</div>', false)
             ->assertSee('Inscrit au barreau depuis 2004')
             ->assertSee('<div data-since>Inscrit au barreau depuis 1999</div>', false);
-        $this->get('/ar')->assertOk()->assertSee('مسجَّل في الهيئة بتاريخ 12 مارس 2004');
+        $this->get('/')->assertOk()->assertSee('مسجَّل في الهيئة بتاريخ 12 مارس 2004');
     }
 
     public function test_admin_search_treats_percent_and_underscore_literally(): void

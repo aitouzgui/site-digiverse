@@ -22,7 +22,16 @@ class BlogController extends Controller
         $post = Post::published()
             ->where('locale', app()->getLocale())
             ->where('slug', $slug)
-            ->firstOrFail();
+            ->first();
+
+        // Article publié dans une autre langue (ancien lien d'avant le changement de langue
+        // par défaut, ou mauvaise langue) : redirection permanente vers son adresse.
+        if (! $post) {
+            $other = Post::published()->where('slug', $slug)->first();
+            abort_unless($other, 404);
+
+            return redirect($other->url(), 301);
+        }
 
         return $this->render($post);
     }

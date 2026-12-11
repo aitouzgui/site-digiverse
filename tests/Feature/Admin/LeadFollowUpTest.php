@@ -67,13 +67,13 @@ class LeadFollowUpTest extends TestCase
         $this->requiresArabic();
         Mail::fake();
 
-        $this->post('/demo-request', [...$this->demoForm(), 'locale' => 'ar'])->assertRedirect('/ar#demo');
+        $this->post('/demo-request', [...$this->demoForm(), 'locale' => 'fr'])->assertRedirect('/fr#demo');
         $demo = DemoRequest::firstOrFail();
-        $this->assertSame('ar', $demo->locale);
+        $this->assertSame('fr', $demo->locale);
 
         $this->actingAs(\App\Models\User::factory()->create(['is_admin' => true]))
             ->get(route('admin.demo-requests.show', $demo))
-            ->assertOk()->assertSee('Arabe');
+            ->assertOk()->assertSee('Français');
     }
 
     public function test_contact_message_triggers_notification(): void

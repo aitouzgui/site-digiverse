@@ -17,11 +17,11 @@ class ErrorPagesTest extends TestCase
 
         Route::middleware('web')->group(function () {
             foreach ([403, 419, 500, 503] as $code) {
+                Route::get("/fr/_erreur/{$code}", fn () => abort($code));
                 Route::get("/_erreur/{$code}", fn () => abort($code));
-                Route::get("/ar/_erreur/{$code}", fn () => abort($code));
             }
-            Route::get('/_erreur/429', fn () => throw new \Illuminate\Http\Exceptions\ThrottleRequestsException(headers: ['Retry-After' => 125]));
-            Route::get('/_erreur/crash', fn () => throw new \RuntimeException('secret interne'));
+            Route::get('/fr/_erreur/429', fn () => throw new \Illuminate\Http\Exceptions\ThrottleRequestsException(headers: ['Retry-After' => 125]));
+            Route::get('/fr/_erreur/crash', fn () => throw new \RuntimeException('secret interne'));
         });
     }
 
@@ -38,35 +38,35 @@ class ErrorPagesTest extends TestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('pages')]
     public function test_each_error_has_its_own_branded_page(int $code, string $title): void
     {
-        $this->get("/_erreur/{$code}")->assertStatus($code)
+        $this->get("/fr/_erreur/{$code}")->assertStatus($code)
             ->assertSee("<title>{$title} — ".config('site.name').'</title>', false)
             ->assertSee('<meta name="robots" content="noindex">', false)
             ->assertSee('Retour au site');
     }
 
-    public function test_error_pages_are_translated_under_the_arabic_prefix(): void
+    public function test_error_pages_are_in_arabic_at_the_root(): void
     {
-        $this->get('/ar/_erreur/403')->assertForbidden()
+        $this->get('/_erreur/403')->assertForbidden()
             ->assertSee('dir="rtl"', false)
             ->assertSee('الوصول مرفوض');
-        $this->get('/ar/page-inexistante')->assertNotFound()->assertSee('الصفحة غير موجودة')->assertDontSee('Page introuvable');
-        $this->get('/ar/_erreur/500')->assertStatus(500)->assertSee('خطأ تقني')->assertDontSee('Erreur technique');
+        $this->get('/page-inexistante-ar')->assertNotFound()->assertSee('الصفحة غير موجودة')->assertDontSee('Page introuvable');
+        $this->get('/_erreur/500')->assertStatus(500)->assertSee('خطأ تقني')->assertDontSee('Erreur technique');
     }
 
     public function test_too_many_requests_tells_when_to_retry(): void
     {
-        $this->get('/_erreur/429')->assertStatus(429)->assertSee('Trop de tentatives')->assertSee('Réessayez dans 3 minutes');
+        $this->get('/fr/_erreur/429')->assertStatus(429)->assertSee('Trop de tentatives')->assertSee('Réessayez dans 3 minutes');
     }
 
     public function test_an_unexpected_exception_shows_the_500_page_without_leaking_details(): void
     {
-        $this->get('/_erreur/crash')->assertStatus(500)
+        $this->get('/fr/_erreur/crash')->assertStatus(500)
             ->assertSee('Erreur technique')
             ->assertDontSee('secret interne');
     }
 
     public function test_404_keeps_its_page(): void
     {
-        $this->get('/page-inexistante')->assertNotFound()->assertSee('Page introuvable')->assertSee('GET /page-inexistante → 404');
+        $this->get('/fr/page-inexistante')->assertNotFound()->assertSee('Page introuvable')->assertSee('GET /fr/page-inexistante → 404');
     }
 }

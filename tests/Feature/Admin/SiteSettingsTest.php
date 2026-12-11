@@ -49,13 +49,13 @@ class SiteSettingsTest extends TestCase
 
         $this->assertSame('212661223344', Setting::get('site_whatsapp'), 'WhatsApp normalisé au format wa.me.');
 
-        $this->get(route('home'))->assertOk()
+        $this->get(route('fr.home'))->assertOk()
             ->assertSee('bonjour@exemple.ma')
             ->assertSee('10 rue Exemple, Casablanca')
             ->assertSee('https://wa.me/212661223344', false)
             ->assertSee('https://www.linkedin.com/company/exemple', false);
 
-        $this->get(route('ar.home'))->assertSee('10 زنقة المثال، الدار البيضاء');
+        $this->get(route('home'))->assertSee('10 زنقة المثال، الدار البيضاء');
     }
 
     public function test_an_emptied_field_hides_the_element_even_if_the_env_sets_it(): void
@@ -67,7 +67,7 @@ class SiteSettingsTest extends TestCase
             ->assertSessionHasNoErrors();
         auth()->logout();
 
-        $this->get(route('home'))->assertDontSee('wa.me/', false)->assertDontSee('+212 5 00 00 00 00');
+        $this->get(route('fr.home'))->assertDontSee('wa.me/', false)->assertDontSee('+212 5 00 00 00 00');
     }
 
     public function test_site_name_and_avocatique_url_come_from_the_back_office(): void
@@ -77,13 +77,13 @@ class SiteSettingsTest extends TestCase
             ->assertSessionHasNoErrors();
         auth()->logout();
 
-        $this->get(route('home'))
+        $this->get(route('fr.home'))
             ->assertSee('<meta property="og:site_name" content="Marque Test">', false)
             ->assertSee('"name":"Marque Test"', false);
-        $this->get(route('about'))->assertSee('— Marque Test</title>', false);
-        $this->get(route('pages.avocatique-x'))
+        $this->get(route('fr.about'))->assertSee('— Marque Test</title>', false);
+        $this->get(route('fr.pages.avocatique-x'))
             ->assertSee('href="https://www.avocatique-test.example/"', false);
-        $this->get(route('legal.mentions'))->assertSee('dont avocatique-test.example.');
+        $this->get(route('fr.legal.mentions'))->assertSee('dont avocatique-test.example.');
     }
 
     public function test_an_empty_avocatique_url_hides_the_official_site_button(): void
@@ -93,7 +93,7 @@ class SiteSettingsTest extends TestCase
             ->assertSessionHasNoErrors();
         auth()->logout();
 
-        $this->get(route('pages.avocatique-x'))
+        $this->get(route('fr.pages.avocatique-x'))
             ->assertOk()->assertDontSee('Site officiel Avocatique X');
     }
 
@@ -104,8 +104,8 @@ class SiteSettingsTest extends TestCase
             ->assertRedirect(route('admin.settings.edit').'#coordonnees');
         auth()->logout();
 
-        $this->get(route('home'))->assertSee('<title>Marque Test — Logiciels, vote électronique et IA au Maroc depuis 2001</title>', false);
-        $this->get(route('ar.home'))->assertSee('Marque Test — برامج مهنية');
+        $this->get(route('fr.home'))->assertSee('<title>Marque Test — Logiciels, vote électronique et IA au Maroc depuis 2001</title>', false);
+        $this->get(route('home'))->assertSee('Marque Test — برامج مهنية');
         $this->get('/page-qui-n-existe-pas')->assertNotFound()->assertSee('— Marque Test</title>', false);
     }
 
@@ -117,9 +117,9 @@ class SiteSettingsTest extends TestCase
         $this->get(route('admin.dashboard'))->assertSee('Back office Marque Test');
         auth()->logout();
 
-        $this->get(route('home'))->assertSee('content="Marque Test, entreprise marocaine depuis 2001 :', false)->assertDontSee('1995');
-        $this->get(route('ar.home'))->assertSee('Marque Test، شركة مغربية منذ 2001');
-        $this->get(route('about'))->assertSee('active depuis 2001 à Casablanca', false);
+        $this->get(route('fr.home'))->assertSee('content="Marque Test, entreprise marocaine depuis 2001 :', false)->assertDontSee('1995');
+        $this->get(route('home'))->assertSee('Marque Test، شركة مغربية منذ 2001');
+        $this->get(route('fr.about'))->assertSee('active depuis 2001 à Casablanca', false);
         $this->get(route('admin.login'))->assertSee('Back office Marque Test');
 
         $mail = (new \App\Mail\ContactReceived('Nom', 'nom@exemple.ma', null, 'Sujet', 'Message'))->render();

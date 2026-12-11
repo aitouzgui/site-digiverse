@@ -140,7 +140,7 @@ class BackOfficeTest extends TestCase
         Mail::fake();
 
         $this->post('/contact', [
-            'name' => 'Karim', 'email' => 'karim@example.com', 'subject' => 'Partenariat', 'message' => 'Bonjour, parlons partenariat.',
+            'name' => 'Karim', 'email' => 'karim@example.com', 'subject' => 'Partenariat', 'message' => 'Bonjour, parlons partenariat.', 'locale' => 'fr',
             ...$this->formToken(),
         ])->assertRedirect();
 

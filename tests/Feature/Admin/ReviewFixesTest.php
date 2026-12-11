@@ -69,7 +69,7 @@ class ReviewFixesTest extends TestCase
 
     public function test_public_pages_send_security_headers(): void
     {
-        $this->get('/')
+        $this->get('/fr')
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
@@ -78,9 +78,9 @@ class ReviewFixesTest extends TestCase
 
     public function test_home_page_exposes_faq_structured_data_in_both_languages(): void
     {
-        $this->get('/')->assertSee('"@type":"FAQPage"', false)->assertSee('Avocatique X fonctionne-t-il avec Mahakim.ma ?');
+        $this->get('/fr')->assertSee('"@type":"FAQPage"', false)->assertSee('Avocatique X fonctionne-t-il avec Mahakim.ma ?');
         if (in_array('ar', $this->locales(), true)) {
-            $this->get('/ar')->assertSee('"@type":"FAQPage"', false)->assertSee('"inLanguage":"ar"', false);
+            $this->get('/')->assertSee('"@type":"FAQPage"', false)->assertSee('"inLanguage":"ar"', false);
         }
     }
 

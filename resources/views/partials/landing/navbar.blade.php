@@ -1,6 +1,6 @@
 @php
     // Ancres de la page d'accueil : relatives sur l'accueil, absolues ailleurs (pages produit, blog, à propos).
-    $anchorBase ??= request()->routeIs('home') ? '' : Locales::route('home');
+    $anchorBase ??= Locales::isHome() ? '' : Locales::route('home');
     $navLinks = [
         ...match ($electionMode ?? \App\Models\Candidate::homepageMode()) {
             'candidates'         => [[$anchorBase.'#candidats', __('Candidats'), '#candidats']],
