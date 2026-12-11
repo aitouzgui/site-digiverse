@@ -12,7 +12,7 @@ return [
         'title'   => 'Le parcours de l’électeur en vidéo',
         'caption' => 'Écrans réels de la plateforme, sur une élection de démonstration : noms et matricules sont fictifs.',
         'file'    => 'comment-voter-fr',
-        'seconds' => 168,
+        'seconds' => 173,
     ],
     'steps' => [
         ['title' => 'Accueil', 'text' => 'Présentez-vous avec votre carte professionnelle. L’agent enregistre votre présence et vous remet un ticket qui indique votre salle. Gardez-le.'],
