@@ -61,6 +61,32 @@ class SeoPagesAndBlogTest extends TestCase
         }
     }
 
+    public function test_voter_guide_renders_its_video_in_each_language_and_is_linked(): void
+    {
+        foreach ($this->locales() as $locale) {
+            $guide = trans('vote_guide', [], $locale);
+            $url = \App\Support\Locales::route('pages.vote.guide', [], $locale);
+
+            $this->assertLessThanOrEqual(62, mb_strlen($guide['title'].' — Digiverse'), "Titre trop long : {$locale}");
+            $this->assertLessThanOrEqual(155, mb_strlen($guide['description']), "Description trop longue : {$locale}");
+            $this->assertFileExists(public_path('assets/videos/'.$guide['video']['file'].'.mp4'));
+            $this->assertFileExists(public_path('assets/videos/'.$guide['video']['file'].'.jpg'));
+
+            $this->get($url)
+                ->assertOk()
+                ->assertSee(e($guide['h1']), false)
+                ->assertSee('assets/videos/'.$guide['video']['file'].'.mp4')
+                ->assertSee('"@type":"VideoObject"', false)
+                ->assertSee('"@type":"FAQPage"', false);
+
+            $this->get(SeoPages::url('vote', $locale))->assertSee($url);
+            $this->get('/sitemap.xml')->assertSee($url);
+        }
+
+        // La page « Vote » est la seule à avoir un guide.
+        $this->get(SeoPages::url('hotel-os', 'fr'))->assertDontSee('comment-voter');
+    }
+
     public function test_empty_blog_is_hidden_from_navigation_and_sitemap(): void
     {
         $blogLoc = '<loc>'.route('fr.blog.index').'</loc>';

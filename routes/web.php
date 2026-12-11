@@ -35,6 +35,11 @@ foreach (Locales::SUPPORTED as $data) {
                 ]))->name("pages.{$key}");
             }
 
+            // Guide de l'électeur (vidéo), sous la page Vote électronique : lang/{locale}/vote_guide.php
+            Route::get('/'.SeoPages::PAGES['vote']['slug'].'/comment-voter', fn () => view('pages.vote-guide', [
+                'guide' => trans('vote_guide'),
+            ]))->name('pages.vote.guide');
+
             // Blog
             Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
             Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
@@ -168,6 +173,7 @@ Route::get('/sitemap.xml', function () {
         ['route' => 'legal.rgpd',      'priority' => '0.3', 'changefreq' => 'yearly'],
         ['route' => 'blog.index',      'priority' => '0.6', 'changefreq' => 'weekly'],
         ...array_map(fn ($key) => ['route' => "pages.{$key}", 'priority' => '0.8', 'changefreq' => 'monthly'], array_keys(SeoPages::PAGES)),
+        ['route' => 'pages.vote.guide', 'priority' => '0.7', 'changefreq' => 'monthly'],
     ];
 
     $lastmod = now()->toDateString();

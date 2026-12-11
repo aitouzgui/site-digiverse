@@ -85,6 +85,19 @@
                 </section>
             @endforeach
 
+            {{-- Guide de l'électeur en vidéo, pour une page qui en a un (route « pages.{clé}.guide ») --}}
+            @if (Route::has(Locales::routeName("pages.{$key}.guide")))
+                <a href="{{ Locales::route("pages.{$key}.guide") }}" class="card group reveal flex items-center gap-5 p-6 transition duration-300 hover:-translate-y-1 hover:shadow-soft">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-text text-white transition-colors group-hover:bg-action">
+                        @include('partials.icon', ['name' => 'eye', 'class' => 'w-5 h-5'])
+                    </span>
+                    <span>
+                        <span class="block font-display text-lg font-semibold text-text">{{ __('Comment voter : le parcours de l’électeur en vidéo') }}</span>
+                        <span class="mt-1 block text-sm text-muted">{{ __('De l’accueil à l’urne, en six étapes, sur les écrans réels de la borne.') }}</span>
+                    </span>
+                </a>
+            @endif
+
             {{-- FAQ --}}
             <section id="faq-page" class="reveal">
                 <h2 class="font-display text-3xl font-bold text-text">{{ __('Questions fréquentes') }}</h2>
