@@ -641,18 +641,6 @@ html:lang(ar) .cand-meta, html:lang(ar) .cand-dialog [data-d-since], html:lang(a
 .cand-views button[aria-pressed="true"] { color: #fff; background: color-mix(in oklab, var(--cat-active) 70%, black); box-shadow: 0 8px 20px -10px var(--cat-active); }
 .cand-views button:focus-visible { outline: 2px solid var(--cat-active); outline-offset: 2px; }
 
-/* Lien « Suivez le dépouillement de votre candidat » : bouton plein, bien visible à côté du sélecteur. */
-.cand-tally { display: inline-flex; align-items: center; gap: .6rem; padding: .5rem 1.1rem .5rem .5rem; border-radius: 999px;
-    font-size: .9rem; font-weight: 700; color: #fff; text-decoration: none;
-    background: linear-gradient(120deg, color-mix(in oklab, var(--cat-active) 85%, black), color-mix(in oklab, var(--cat-active) 55%, black));
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--cat-active) 60%, transparent), 0 14px 30px -12px var(--cat-active);
-    transition: transform .25s, box-shadow .25s; }
-[dir="rtl"] .cand-tally { padding: .5rem .5rem .5rem 1.1rem; }
-.cand-tally:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--cat-active), 0 18px 36px -12px var(--cat-active); }
-.cand-tally:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.cand-tally-icon { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: rgb(255 255 255 / .18); }
-@media (prefers-reduced-motion: reduce) { .cand-tally { transition: none; } .cand-tally:hover { transform: none; } }
-
 /* Carrousel 3D : les cartes sont disposées en anneau ; l'anneau tourne pour amener la carte active de face. */
 .cand-stage { position: relative; }
 .cand-section.is-3d .cand-stage { --w3d: clamp(180px, 20vw, 250px); perspective: 1700px; perspective-origin: 50% 35%; padding-block: 2.5rem 4rem; }

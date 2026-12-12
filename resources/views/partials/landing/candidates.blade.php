@@ -80,10 +80,10 @@
                 {{-- Deux présentations des mêmes cartes : défilement à plat, ou carrousel 3D. --}}
                 <div class="reveal flex flex-wrap items-center justify-end gap-3" style="--d:2">
                 {{-- Suivi du dépouillement (même page que la carte du détail), mis en avant à côté du choix de présentation. --}}
-                <a href="{{ \App\Support\Locales::route('vote.counter') }}" class="cand-tally me-auto">
-                    <span class="cand-tally-icon" aria-hidden="true">@include('partials.icon', ['name' => 'chart', 'class' => 'w-4 h-4'])</span>
-                    <span>{{ __('Suivre le dépouillement de votre candidat') }}</span>
-                    @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 shrink-0 rtl:rotate-180'])
+                <a href="{{ \App\Support\Locales::route('vote.counter') }}" class="btn btn-signal me-auto">
+                    @include('partials.icon', ['name' => 'chart', 'class' => 'w-4 h-4', 'stroke' => 2])
+                    {{ __('Suivre le dépouillement de votre candidat') }}
+                    @include('partials.icon', ['name' => 'arrow', 'class' => 'btn-arrow w-4 h-4', 'stroke' => 2])
                 </a>
                 <div class="cand-views" role="group" aria-label="{{ __('Présentation des candidats') }}">
                     <button type="button" data-cand-view="slider" aria-pressed="{{ $defaultView === 'slider' ? 'true' : 'false' }}">
