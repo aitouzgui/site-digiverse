@@ -51,7 +51,7 @@
                     <li class="cand-chip">@include('partials.icon', ['name' => 'lock', 'class' => 'w-4 h-4 text-signal']) {{ __('Bulletins chiffrés') }}</li>
                 </ul>
             {{-- Annonce : organisation du scrutin par Digiverse, publication des résultats. --}}
-            <div class="cand-notice reveal mt-8" role="note" style="--d:3">
+            <div class="cand-notice cand-notice-full reveal mt-8" role="note" style="--d:3">
                 <div class="flex items-start gap-4">
                     <span class="cand-notice-icon" aria-hidden="true">@include('partials.icon', ['name' => 'vote', 'class' => 'w-5 h-5'])</span>
                     <div>

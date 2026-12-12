@@ -684,7 +684,8 @@ html:lang(ar) .cand-meta, html:lang(ar) .cand-dialog [data-d-since], html:lang(a
 @media (min-width: 1440px) { .cand-split .cand-track { grid-auto-columns: calc((100% - 2.5rem) / 3); } }
 
 /* Annonce du scrutin : version courte sous le titre sur mobile, encadré complet sur grand écran. */
-@media (max-width: 1023px) { .cand-split .cand-notice { display: none; } }
+/* Seul l'encadré complet est masqué : les autres cartes .cand-notice restent visibles sur mobile. */
+@media (max-width: 1023px) { .cand-split .cand-notice-full { display: none; } }
 @media (min-width: 1024px) { .cand-notice-short { display: none; } }
 
 /* Points de navigation : vrais boutons, zone de clic agrandie, focus visible au clavier. */
