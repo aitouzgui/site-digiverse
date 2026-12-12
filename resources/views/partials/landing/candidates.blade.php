@@ -10,7 +10,6 @@
     $asPageHeading ??= false;
     $headingTag = $asPageHeading ? 'h1' : 'h2';
     $defaultView = \App\Models\Candidate::defaultView();
-    $tallyUrl = \App\Models\Setting::get('candidates_tally_url');
 @endphp
     <!-- ============================================ -->
     <!-- CANDIDATS — élections du Barreau de Casablanca -->
@@ -80,14 +79,12 @@
                 <div class="cand-split-stage">
                 {{-- Deux présentations des mêmes cartes : défilement à plat, ou carrousel 3D. --}}
                 <div class="reveal flex flex-wrap items-center justify-end gap-3" style="--d:2">
-                @if ($tallyUrl)
-                    {{-- Lien de suivi du dépouillement, mis en avant à côté du choix de présentation. --}}
-                    <a href="{{ $tallyUrl }}" class="cand-tally me-auto" target="_blank" rel="noopener">
-                        <span class="cand-tally-icon" aria-hidden="true">@include('partials.icon', ['name' => 'chart', 'class' => 'w-4 h-4'])</span>
-                        <span>{{ __('Suivez le dépouillement de votre candidat') }}</span>
-                        @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 shrink-0 rtl:rotate-180'])
-                    </a>
-                @endif
+                {{-- Suivi du dépouillement (même page que la carte du détail), mis en avant à côté du choix de présentation. --}}
+                <a href="{{ \App\Support\Locales::route('vote.counter') }}" class="cand-tally me-auto">
+                    <span class="cand-tally-icon" aria-hidden="true">@include('partials.icon', ['name' => 'chart', 'class' => 'w-4 h-4'])</span>
+                    <span>{{ __('Suivre le dépouillement de votre candidat') }}</span>
+                    @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 shrink-0 rtl:rotate-180'])
+                </a>
                 <div class="cand-views" role="group" aria-label="{{ __('Présentation des candidats') }}">
                     <button type="button" data-cand-view="slider" aria-pressed="{{ $defaultView === 'slider' ? 'true' : 'false' }}">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="5" height="12" rx="1.5"/><rect x="10" y="6" width="5" height="12" rx="1.5"/><rect x="17" y="6" width="4" height="12" rx="1.5"/></svg>
