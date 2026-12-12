@@ -40,6 +40,7 @@
                         <p class="font-semibold text-white">{{ __('Revenez consulter les résultats officiels dès la fin du scrutin.') }}</p>
                     </div>
                 </div>
+                @include('partials.vote-counter-link')
             @else
                 <h1 id="resultats-title" class="h-section reveal mt-5" style="--d:1">{{ __('Résultats : :category', ['category' => __($meta['label'])]) }}</h1>
                 <p class="lead reveal mt-6 max-w-2xl text-ink-300" style="--d:2">

@@ -51,7 +51,10 @@
     </main>
 
     @include('partials.landing.footer')
-    @include('partials.landing.floating')
+    {{-- Masquée sur les pages qui en ont besoin (ex. compteur de voix : boutons en bas d'écran). --}}
+    @unless (View::hasSection('no_floating'))
+        @include('partials.landing.floating')
+    @endunless
     @include('partials.analytics')
 </body>
 </html>

@@ -40,8 +40,19 @@ foreach (Locales::SUPPORTED as $data) {
                 'guide' => trans('vote_guide'),
             ]))->name('pages.vote.guide');
 
+            // Suivi du dépouillement : décompte personnel des voix d'un candidat, gardé dans le
+            // navigateur du visiteur (rien n'est envoyé ni publié). Ouvert tant que la rubrique
+            // Candidats est activée et qu'au moins un candidat est publié.
+            Route::get('/suivi-depouillement', function () {
+                abort_unless(\App\Models\Candidate::sectionEnabled(), 404);
+                $decks = \App\Models\Candidate::grouped();
+                abort_if($decks->isEmpty(), 404);
+
+                return view('pages.vote-counter', ['decks' => $decks]);
+            })->name('vote.counter');
+
             // Blog
-            Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+            Route::get('/blog',[BlogController::class, 'index'])->name('blog.index');
             Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
         });
 }
