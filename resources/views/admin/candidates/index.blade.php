@@ -268,6 +268,12 @@
                     <p class="mt-1 text-xs text-gray-500">Le lendemain, l’accueil annonce le dépouillement.</p>
                 </div>
 
+                <div>
+                    <label for="tally_url" class="mb-1.5 block text-xs font-medium text-gray-600">Lien « Suivez le dépouillement de votre candidat »</label>
+                    <input id="tally_url" name="tally_url" type="url" value="{{ old('tally_url', $tallyUrl) }}" placeholder="https://…" class="{{ $input }}">
+                    <p class="mt-1 text-xs text-gray-500">Affiché en évidence à côté du choix de présentation des candidats. Vide : le lien n’apparaît pas.</p>
+                </div>
+
                 <button type="submit" class="w-full rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-800">Enregistrer l’affichage</button>
             </form>
         </aside>

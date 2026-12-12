@@ -58,6 +58,7 @@ class CandidateController extends Controller
                 : collect(),
             'sectionOn'    => Candidate::sectionEnabled(),
             'electionDate' => Setting::get('candidates_election_date'),
+            'tallyUrl'     => Setting::get('candidates_tally_url'),
             'published'    => Candidate::published()->where('category', Candidate::activeCategory())->count(),
             'activeCategory' => Candidate::activeCategory(),
             'councilCategoriesCount' => CouncilCategory::count(),
@@ -142,7 +143,7 @@ class CandidateController extends Controller
             : 'Rien à changer : la sélection était déjà '.($publish ? 'publiée' : 'masquée').'.');
     }
 
-    /** Réglages de la rubrique : affichage sur l'accueil et date du scrutin. */
+    /** Réglages de la rubrique : affichage sur l'accueil, date du scrutin et lien de suivi du dépouillement. */
     public function settings(Request $request)
     {
         $validated = $request->validate([
@@ -150,12 +151,14 @@ class CandidateController extends Controller
             'category'        => ['required', Rule::in(array_keys(Candidate::CATEGORIES))],
             'election_date'   => 'nullable|date',
             'view'            => ['nullable', Rule::in(array_keys(Candidate::VIEWS))],
+            'tally_url'       => 'nullable|url:https,http|max:500',
         ]);
 
         Setting::set('candidates_section_enabled', $request->boolean('section_enabled') ? '1' : '0');
         Setting::set('candidates_category', $validated['category']);
         Setting::set('candidates_election_date', $validated['election_date'] ?? null);
         Setting::set('candidates_view', $validated['view'] ?? 'slider');
+        Setting::set('candidates_tally_url', $validated['tally_url'] ?? null);
 
         return back()->with('status', 'Réglages de la rubrique enregistrés.');
     }
