@@ -41,6 +41,7 @@
                 @foreach ([
                     ['name', 'text', 'Digiverse', 'Requis. Titre des onglets, partages sur les réseaux, moteurs de recherche, texte alternatif du logo.'],
                     ['avocatique_url', 'url', 'https://avocatiquex.com/', 'Bouton « Site officiel » de la page Avocatique X ; vide = bouton masqué.'],
+                    ['boutique_url', 'url', 'https://digiverseboutique.com/', 'Bouton « Visiter la boutique » de la page Boutique et lien du pied de page ; vide = masqués.'],
                     ['email', 'email', 'contact@digiverse.ma', 'Requis. Lien « Écrire » et formulaires.'],
                     ['phone', 'tel', '+212 5 22 00 00 00', 'Format libre, tel qu’affiché.'],
                     ['whatsapp', 'tel', '+212 6 00 00 00 00', 'Numéro du compte WhatsApp ; vide = bouton masqué.'],

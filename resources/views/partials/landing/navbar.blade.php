@@ -18,6 +18,10 @@
     if (\App\Models\Post::hasPublished()) {
         $navLinks[] = [Locales::route('blog.index'), __('Actualités'), null];
     }
+    // Boutique en ligne (site externe, ouvert dans un nouvel onglet) ; masquée si l'adresse est vidée dans le back office.
+    if (config('site.boutique_url')) {
+        $navLinks[] = [config('site.boutique_url'), __('Visiter la boutique'), null, true];
+    }
 @endphp
     <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[60] focus:rounded-full focus:bg-signal focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">{{ __('Aller au contenu') }}</a>
 
@@ -28,9 +32,10 @@
                 <span dir="ltr" class="font-display text-[1.55rem] font-extrabold leading-none text-white">Digi<span class="text-signal">Verse</span></span>
             </a>
 
-            <div class="hidden items-center gap-6 whitespace-nowrap xl:flex">
-                @foreach ($navLinks as [$href, $label, $spy])
-                    <a href="{{ $href }}" class="nav-link" @if ($spy) data-spy="{{ $spy }}" @elseif (url()->current() === $href) aria-current="true" @endif>{{ $label }}</a>
+            <div class="hidden items-center gap-3.5 whitespace-nowrap xl:flex 2xl:gap-6">
+                @foreach ($navLinks as $link)
+                    @php [$href, $label, $spy] = $link; $external = $link[3] ?? false; @endphp
+                    <a href="{{ $href }}" class="nav-link" @if ($external) target="_blank" rel="noopener" @elseif ($spy) data-spy="{{ $spy }}" @elseif (url()->current() === $href) aria-current="true" @endif>{{ $label }}@if ($external) <span aria-hidden="true">↗</span>@endif</a>
                 @endforeach
             </div>
 
@@ -53,10 +58,11 @@
         <div id="mobile-menu" class="hidden xl:hidden">
             <div class="mx-auto mt-2 max-w-7xl overflow-hidden rounded-3xl border border-white/10 bg-ink-950/95 p-3 backdrop-blur-xl">
                 <ul class="grid gap-1 sm:grid-cols-2">
-                    @foreach ($navLinks as $i => [$href, $label])
+                    @foreach ($navLinks as $i => $link)
+                    @php [$href, $label] = $link; $external = $link[3] ?? false; @endphp
                     <li>
-                        <a href="{{ $href }}" class="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-medium text-white transition hover:bg-white/5">
-                            {{ $label }}
+                        <a href="{{ $href }}" @if ($external) target="_blank" rel="noopener" @endif class="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-medium text-white transition hover:bg-white/5">
+                            <span>{{ $label }}@if ($external) <span aria-hidden="true">↗</span>@endif</span>
                             <span class="mono text-xs text-ink-400">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         </a>
                     </li>

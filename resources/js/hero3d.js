@@ -8,7 +8,9 @@ import {
     CylinderGeometry, RingGeometry, SphereGeometry, AdditiveBlending, CanvasTexture, Sprite, SpriteMaterial,
 } from 'three';
 
-const SIGNAL = new Color('#FF1F8E');
+// Couleur de marque lue dans les variables CSS (--color-signal), pour suivre la palette.
+const cssColor = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+const SIGNAL = new Color(cssColor('--color-signal', '#D9449F'));
 const ROSE = new Color('#9B4DCA');
 
 // Repère SVG 480 × 400 → monde 3D (X/Z), centré.
@@ -19,9 +21,10 @@ function glowTexture() {
     c.width = c.height = 64;
     const g = c.getContext('2d');
     const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, 'rgba(255,170,215,1)');
-    grad.addColorStop(0.25, 'rgba(255,31,142,.65)');
-    grad.addColorStop(1, 'rgba(255,31,142,0)');
+    const [r, gr, b] = SIGNAL.toArray().map((v) => Math.round(v * 255));
+    grad.addColorStop(0, 'rgba(255,190,225,1)');
+    grad.addColorStop(0.25, `rgba(${r},${gr},${b},.65)`);
+    grad.addColorStop(1, `rgba(${r},${gr},${b},0)`);
     g.fillStyle = grad;
     g.fillRect(0, 0, 64, 64);
     return new CanvasTexture(c);

@@ -463,7 +463,7 @@ class CandidatesTest extends TestCase
             ->assertSee('<span class="cand-matricule">Matricule <bdi dir="ltr">02007</bdi></span>', false)
             ->assertSee('<div data-matricule>Matricule 02007</div>', false)
             ->assertSee('<div data-matricule></div>', false);
-        $this->get('/')->assertOk()->assertSee('رقم التسجيل <bdi dir="ltr">02007</bdi>', false);
+        $this->get('/')->assertOk()->assertSee('الرقم المهني <bdi dir="ltr">02007</bdi>', false);
     }
 
     public function test_equal_votes_are_ranked_by_registration_date_then_matricule(): void

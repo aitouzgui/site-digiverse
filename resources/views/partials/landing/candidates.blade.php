@@ -128,7 +128,12 @@
                                 <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
                                     <h3 class="cand-list-title">
                                         @include('partials.icon', ['name' => $women ? 'sparkle' : 'users', 'class' => 'w-4 h-4'])
-                                        {{ $women ? __('Liste des femmes') : ($lists->count() > 1 ? __('Liste générale') : $deck['label']) }}
+                                        {{ match (true) {
+                                            $women => __('Liste des femmes'),
+                                            $lists->count() > 1 => __('Liste générale'),
+                                            $deck['key'] === 'batonnier' => __('Les candidats au poste de bâtonnier'),
+                                            default => $deck['label'],
+                                        } }}
                                     </h3>
                                     <span class="font-mono text-xs uppercase tracking-[.18em] text-ink-400">{{ trans_choice(':count candidat|:count candidats', $candidates->count(), ['count' => $candidates->count()]) }}</span>
 

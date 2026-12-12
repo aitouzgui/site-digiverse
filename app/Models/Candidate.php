@@ -17,7 +17,7 @@ class Candidate extends Model
 {
     /** Catégories, dans l'ordre d'affichage. La couleur sert de repère (pastille, halo, numéro). */
     public const CATEGORIES = [
-        'batonnier' => ['label' => 'Bâtonnier',          'title' => 'Les candidats au bâtonnat',            'color' => '#FF1F8E'],
+        'batonnier' => ['label' => 'Bâtonnier',          'title' => 'Les candidats au bâtonnat',            'color' => 'var(--color-signal)'],
         'conseil'   => ['label' => 'Conseil de l’Ordre', 'title' => 'Les candidats au Conseil de l’Ordre', 'color' => '#9B4DCA'],
     ];
 
@@ -389,7 +389,7 @@ class Candidate extends Model
 
     public function color(): string
     {
-        return $this->isWomenList() ? '#F472B6' : (self::CATEGORIES[$this->category]['color'] ?? '#FF1F8E');
+        return $this->isWomenList() ? '#F472B6' : (self::CATEGORIES[$this->category]['color'] ?? 'var(--color-signal)');
     }
 
     protected static function booted(): void

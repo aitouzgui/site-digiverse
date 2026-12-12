@@ -61,6 +61,9 @@
                         <li><a href="{{ SeoPages::url($key) }}" class="{{ $linkClass }}">{{ SeoPages::content($key)['menu'] }}</a></li>
                         @endforeach
                         <li><a href="{{ $anchorBase }}#offres" class="{{ $linkClass }}">{{ __('Offres Hotel OS') }}</a></li>
+                        @if (config('site.boutique_url'))
+                        <li><a href="{{ config('site.boutique_url') }}" target="_blank" rel="noopener" class="{{ $linkClass }}">{{ __('Boutique en ligne') }} <span aria-hidden="true">↗</span></a></li>
+                        @endif
                     </ul>
                 </div>
 

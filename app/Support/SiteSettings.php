@@ -19,6 +19,7 @@ class SiteSettings
     public const FIELDS = [
         'name'       => 'Nom du site',
         'avocatique_url' => 'Site d’Avocatique X',
+        'boutique_url'   => 'Boutique en ligne',
         'email'      => 'Email de contact',
         'phone'      => 'Téléphone',
         'whatsapp'   => 'WhatsApp',
@@ -35,6 +36,15 @@ class SiteSettings
 
     private const SAVED_FLAG = 'site_settings_saved';
 
+    /** Champs enregistrés lors du dernier enregistrement (liste séparée par des virgules). */
+    private const SAVED_FIELDS = 'site_saved_fields';
+
+    /**
+     * Champs ajoutés après la création de la section : tant que la section n'a pas été
+     * réenregistrée, ils gardent la valeur de config/site.php au lieu d'apparaître vides.
+     */
+    private const ADDED_LATER = ['boutique_url'];
+
     /** La section a été enregistrée au moins une fois : la base fait foi. */
     public static function stored(): bool
     {
@@ -48,10 +58,12 @@ class SiteSettings
             return;
         }
 
-        $get = fn (string $field) => Setting::get('site_'.$field);
+        $saved = explode(',', Setting::get(self::SAVED_FIELDS, implode(',', array_diff(array_keys(self::FIELDS), self::ADDED_LATER))));
+        $get = fn (string $field) => in_array($field, $saved, true) ? Setting::get('site_'.$field) : config('site.'.$field);
         config([
             'site.name'       => $get('name') ?? config('site.name'),
             'site.avocatique_url' => $get('avocatique_url'),
+            'site.boutique_url'   => $get('boutique_url'),
             'site.email'      => $get('email') ?? config('site.email'),
             'site.phone'      => $get('phone'),
             'site.whatsapp'   => $get('whatsapp'),
@@ -79,6 +91,7 @@ class SiteSettings
         foreach (array_keys(self::FIELDS) as $field) {
             Setting::set('site_'.$field, isset($values[$field]) ? trim((string) $values[$field]) : null);
         }
+        Setting::set(self::SAVED_FIELDS, implode(',', array_keys(self::FIELDS)));
         Setting::set(self::SAVED_FLAG, '1');
         self::apply();
     }

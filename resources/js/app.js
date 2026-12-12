@@ -438,7 +438,9 @@ document.querySelectorAll('a[data-product]').forEach((link) => {
             slides.forEach((slide, i) => {
                 const d = Math.min(Math.abs(i - active), n - Math.abs(i - active)); // distance sur l'anneau
                 slide.style.setProperty('--a', `${i * step * dir}deg`);
-                slide.style.setProperty('--o', String(Math.max(0.3, 1 - d * 0.2)));
+                // Un seul candidat visible, celui de face : les autres restent sur l'anneau (rotation,
+                // glissement) mais s'effacent.
+                slide.style.setProperty('--o', d ? '0' : '1');
                 slide.style.setProperty('--b', String(Math.max(0.45, 1 - d * 0.14)));
                 slide.style.setProperty('--s', d ? '0.6' : '1');
                 // Au clavier, seule la carte de face est atteignable (les flèches font tourner l'anneau).

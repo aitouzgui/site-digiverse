@@ -30,27 +30,29 @@
     --color-text: #15141C;
     --color-muted: #5D5A6B;
 
-    /* Marque */
-    --color-signal: #FF1F8E;
-    --color-action: #C2006E;
-    --color-action-hover: #9E0058;
+    /* Marque : couleur principale #AD2184 (avant : signal #FF1F8E, action #C2006E, survol #9E0058).
+       action = #AD2184 (boutons et liens sur fond clair, texte blanc 6,3:1) ;
+       signal = même teinte, éclaircie pour rester lisible sur fond sombre (4,95:1 sur ink-950). */
+    --color-signal: #D9449F;
+    --color-action: #AD2184;
+    --color-action-hover: #8E1A6C;
     --color-rose: #9B4DCA;
     --color-ok: #1F9D55;
     --color-warn: #C98A00;
     --color-error: #D12C2C;
 
-    /* Ancienne palette, encore utilisée par le back office, le blog et les pages légales */
-    --color-primary-50:  #FFF0F7;
-    --color-primary-100: #FFE0EF;
-    --color-primary-200: #FFB8DA;
-    --color-primary-300: #FF8CC4;
-    --color-primary-400: #FF5AAB;
-    --color-primary-500: #FF1F8E;
-    --color-primary-600: #E0007A;
-    --color-primary-700: #C2006E;
-    --color-primary-800: #9E0058;
-    --color-primary-900: #730041;
-    --color-primary-950: #45002A;
+    /* Palette du back office, du blog et des pages légales : même teinte que la marque (700 = action #AD2184, 500 = signal). */
+    --color-primary-50:  #FCF2F8;
+    --color-primary-100: #FAE5F2;
+    --color-primary-200: #F3C3E0;
+    --color-primary-300: #EA98CA;
+    --color-primary-400: #E169B2;
+    --color-primary-500: #D9449F;
+    --color-primary-600: #C33392;
+    --color-primary-700: #AD2184;
+    --color-primary-800: #8E1A6C;
+    --color-primary-900: #64134D;
+    --color-primary-950: #3D0C2E;
 
     --color-accent-50:  #F8F2FC;
     --color-accent-100: #F0E3FA;
@@ -101,10 +103,10 @@ body { font-family: 'Inter Variable', system-ui, sans-serif; }
     [dir="rtl"] .btn .btn-arrow { transform: scaleX(-1); }
     [dir="rtl"] .btn:hover .btn-arrow { transform: scaleX(-1) translateX(4px); }
 
-    .btn-primary { background: var(--color-action); color: #fff; box-shadow: 0 10px 24px -12px rgb(194 0 110 / .7); }
+    .btn-primary { background: var(--color-action); color: #fff; box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-action) 70%, transparent); }
     .btn-primary:hover { background: var(--color-action-hover); }
-    .btn-signal { background: var(--color-signal); color: var(--color-ink-950); box-shadow: 0 0 0 0 rgb(255 31 142 / .5), 0 14px 30px -14px rgb(255 31 142 / .9); }
-    .btn-signal:hover { background: #FF4DA6; }
+    .btn-signal { background: var(--color-signal); color: var(--color-ink-950); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 50%, transparent), 0 14px 30px -14px color-mix(in srgb, var(--color-signal) 90%, transparent); }
+    .btn-signal:hover { background: color-mix(in oklab, var(--color-signal) 82%, white); }
     .btn-ghost { border: 1px solid var(--color-line); color: var(--color-text); background: #fff; }
     .btn-ghost:hover { border-color: var(--color-text); }
     .btn-ghost-ink { border: 1px solid var(--color-ink-700); color: #fff; }
@@ -143,7 +145,7 @@ body { font-family: 'Inter Variable', system-ui, sans-serif; }
     }
     .field::placeholder { color: #8C8F98; }
     .field:hover { border-color: #CFC9DB; }
-    .field:focus { outline: none; background: #fff; border-color: var(--color-action); box-shadow: 0 0 0 3px rgb(255 31 142 / .18); }
+    .field:focus { outline: none; background: #fff; border-color: var(--color-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-signal) 18%, transparent); }
     .field[aria-invalid="true"] { border-color: var(--color-error); background: #FFF5F8; }
     .field-label { display: block; margin-bottom: .4rem; font-size: .875rem; font-weight: 600; color: var(--color-text); }
     .field-error { margin-top: .35rem; font-size: .8125rem; color: var(--color-error); }
@@ -193,7 +195,7 @@ body { font-family: 'Inter Variable', system-ui, sans-serif; }
    ================================================================ */
 .hero-ink {
     background:
-        radial-gradient(900px 600px at 78% 30%, rgb(255 31 142 / .16), transparent 60%),
+        radial-gradient(900px 600px at 78% 30%, color-mix(in srgb, var(--color-signal) 16%, transparent), transparent 60%),
         radial-gradient(700px 500px at 95% 90%, rgb(155 77 202 / .12), transparent 60%),
         var(--color-ink-950);
 }
@@ -238,7 +240,7 @@ body { font-family: 'Inter Variable', system-ui, sans-serif; }
 .route-parcel {
     position: absolute; inset-inline-start: 50%; top: calc(var(--progress, 0) * 100%);
     transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 6px;
-    background: var(--color-signal); box-shadow: 0 0 0 6px rgb(255 31 142 / .18), 0 0 24px rgb(255 31 142 / .6);
+    background: var(--color-signal); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-signal) 18%, transparent), 0 0 24px color-mix(in srgb, var(--color-signal) 60%, transparent);
 }
 [dir="rtl"] .route-parcel { transform: translate(50%, -50%); }
 .step-node { transition: background-color .3s, color .3s, border-color .3s, transform .3s var(--ease-out-soft); }
@@ -347,15 +349,15 @@ body { font-family: 'Inter Variable', system-ui, sans-serif; }
 /* ================================================================
    Classes héritées (blog, pages solution, légal, back office)
    ================================================================ */
-.gradient-hero { background: linear-gradient(135deg, #C2006E 0%, #B4127F 45%, #9B4DCA 100%); }
+.gradient-hero { background: linear-gradient(135deg, var(--color-action) 0%, color-mix(in oklab, var(--color-action), var(--color-rose) 25%) 45%, var(--color-rose) 100%); }
 .gradient-hero-light {
     background:
-        radial-gradient(1100px 520px at 88% -8%, rgba(255,31,142,0.10), transparent 60%),
+        radial-gradient(1100px 520px at 88% -8%, color-mix(in srgb, var(--color-signal) 10%, transparent), transparent 60%),
         radial-gradient(900px 480px at 8% 105%, rgba(155,77,202,0.08), transparent 60%),
         linear-gradient(135deg, #ffffff 0%, #fbf6fd 55%, #f7f2fd 100%);
 }
 .hero-highlight { background: linear-gradient(120deg, #E0007A 0%, #9B4DCA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.gradient-accent { background: linear-gradient(135deg, #C2006E 0%, #9B4DCA 100%); }
+.gradient-accent { background: linear-gradient(135deg, var(--color-action) 0%, var(--color-rose) 100%); }
 .glass-card { background: rgba(0, 0, 0, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.18); }
 .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); }
 .dot-pattern { background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 24px 24px; }
@@ -537,17 +539,17 @@ html:lang(ar) .cand-matricule bdi { font-family: var(--font-mono); }
 .cand-dialog-inner { position: relative; display: grid; min-height: min(36rem, calc(100dvh - 2rem)); }
 @media (min-width: 768px) { .cand-dialog-inner { grid-template-columns: 5fr 6fr; } }
 .cand-dialog-photo { position: relative; min-height: 18rem; display: grid; place-items: center; overflow: hidden;
-    background: radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--cat, #FF1F8E) 50%, var(--color-ink-900)), var(--color-ink-950)); }
+    background: radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--cat, var(--color-signal)) 50%, var(--color-ink-900)), var(--color-ink-950)); }
 .cand-dialog-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cand-dialog-photo .cand-initials { font-size: 7rem; }
 .cand-dialog-body { position: relative; display: flex; flex-direction: column; padding: 2.5rem 2rem 2rem;
-    background: radial-gradient(500px 300px at 100% 0%, color-mix(in oklab, var(--cat, #FF1F8E) 18%, transparent), transparent 70%); }
+    background: radial-gradient(500px 300px at 100% 0%, color-mix(in oklab, var(--cat, var(--color-signal)) 18%, transparent), transparent 70%); }
 @media (min-width: 768px) { .cand-dialog-body { padding: 3.5rem 3rem 2.5rem; } }
 .cand-dialog-number { margin-top: 1rem; font-family: var(--font-display); font-weight: 800; font-size: clamp(4rem, 9vw, 7rem); line-height: .9;
-    color: transparent; -webkit-text-stroke: 1.5px color-mix(in oklab, var(--cat, #FF1F8E) 85%, white); font-variant-numeric: tabular-nums; }
+    color: transparent; -webkit-text-stroke: 1.5px color-mix(in oklab, var(--cat, var(--color-signal)) 85%, white); font-variant-numeric: tabular-nums; }
 .cand-dialog-name { margin-top: 1.25rem; font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
 .cand-dialog-name .w { display: inline-block; animation: cand-word .7s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--w) * 90ms + 150ms); }
-.cand-dialog-slogan { margin-top: 1.75rem; padding-inline-start: 1rem; border-inline-start: 3px solid var(--cat, #FF1F8E); font-size: 1.15rem; line-height: 1.6; color: var(--color-ink-200, #D6D3E3); }
+.cand-dialog-slogan { margin-top: 1.75rem; padding-inline-start: 1rem; border-inline-start: 3px solid var(--cat, var(--color-signal)); font-size: 1.15rem; line-height: 1.6; color: var(--color-ink-200, #D6D3E3); }
 .cand-dialog-slogan:empty { display: none; }
 .cand-dialog [data-reveal] { animation: cand-fade .7s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: .35s; }
 .cand-close { position: absolute; z-index: 5; top: 1rem; inset-inline-end: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px;
@@ -708,6 +710,13 @@ html:lang(ar) .cand-meta, html:lang(ar) .cand-dialog [data-d-since], html:lang(a
     .cand-number { top: .75rem; inset-inline-start: .75rem; min-width: 2.35rem; height: 2.35rem; font-size: 1rem; }
     .cand-ribbon { top: 1rem; inset-inline-end: .75rem; font-size: .62rem; }
 }
+
+/* Carrousel 3D : un seul candidat, en grand. Les cartes de côté sont effacées (opacité 0
+   posée par layout3d) et ne captent plus les clics ; on change de candidat par les flèches,
+   la lecture automatique ou un glissement. */
+.cand-section.is-3d .cand-stage { --w3d: clamp(240px, 70vw, 330px); }
+@media (min-width: 1024px) { .cand-section.is-3d .cand-split .cand-stage { --w3d: clamp(280px, 25vw, 360px); } }
+.cand-section.is-3d .cand-slide:not(.is-active) { pointer-events: none; }
 
 /* La scène 3D forme sa propre couche : sans cela, Chrome peut dessiner les cartes
    (translateZ) au-dessus de la barre de navigation fixe et de son menu mobile. */

@@ -104,6 +104,7 @@ class SettingsController extends Controller
             'site'                => ['required', 'array'],
             'site.name'           => ['required', 'string', 'max:60'],
             'site.avocatique_url' => ['nullable', 'url:https', 'max:255'],
+            'site.boutique_url'   => ['nullable', 'url:https', 'max:255'],
             'site.email'          => ['required', 'email', 'max:255'],
             'site.phone'          => ['nullable', 'string', 'max:30', 'regex:/^\+?[\d\s().-]{6,}$/'],
             'site.whatsapp'       => ['nullable', 'string', 'max:30', function ($attribute, $value, $fail) {

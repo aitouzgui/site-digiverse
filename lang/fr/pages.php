@@ -310,6 +310,7 @@ return [
         'tagline'     => 'Registres et fournitures pour les cabinets.',
         'points'      => ['Registres réglementaires', 'Agendas & carnets', 'Fournitures', 'Livraison'],
         'h1'          => 'Digiverse Boutique, la papeterie des cabinets d’avocats',
+        'external'    => ['config:site.boutique_url', 'Visiter la boutique en ligne'],
         'intro'       => 'Registres réglementaires, agendas, carnets et fournitures de cabinet, livrés directement à votre bureau.',
         'sections'    => [
             [

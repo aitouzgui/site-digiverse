@@ -19,25 +19,26 @@
         'crumbs'  => [[__('Accueil'), Locales::route('home')], [__('Suivre le dépouillement'), null]],
         'eyebrow' => view('partials.icon', ['name' => 'vote', 'class' => 'w-4 h-4'])->render().' '.e(__('Élections · Barreau des avocats de Casablanca')),
         'title'   => __('Suivez les voix de votre candidat'),
-        'lead'    => __('Choisissez votre candidat, puis touchez « + 1 » à chaque bulletin lu en sa faveur. En cas d’erreur, « − 1 » retire une voix.'),
+        'lead'    => __('Choisissez votre candidat, puis ajoutez une voix à chaque bulletin lu en sa faveur.'),
+        'compact' => true,
     ])
 
-    <section class="mx-auto max-w-3xl px-4 py-12 sm:px-8 lg:py-16" data-counter>
-        <p class="flex items-start gap-3 rounded-[14px] border border-line bg-paper-2 px-4 py-3 text-sm text-muted" role="note">
+    <section class="mx-auto max-w-3xl px-4 py-8 sm:px-8 lg:py-16" data-counter>
+        {{-- Étape 1 : choix du candidat --}}
+        <div data-step="pick">
+        <p class="flex items-start gap-2.5 rounded-[14px] border border-line bg-paper-2 px-3.5 py-2.5 text-xs text-muted sm:text-sm" role="note">
             <span class="mt-0.5 shrink-0 text-action">@include('partials.icon', ['name' => 'lock', 'class' => 'w-4 h-4'])</span>
             <span>{{ __('Décompte personnel et non officiel : il reste sur cet appareil, n’est envoyé à personne et n’est pas publié. Seuls les résultats proclamés font foi.') }}</span>
         </p>
 
-        {{-- Étape 1 : choix du candidat --}}
-        <div data-step="pick" class="mt-10">
-            <h2 class="font-display text-2xl font-bold text-text">{{ __('1. Choisissez votre candidat') }}</h2>
+            <h2 class="mt-6 font-display text-xl font-bold text-text sm:mt-8 sm:text-2xl">{{ __('1. Choisissez votre candidat') }}</h2>
             <label for="counter-search" class="sr-only">{{ __('Rechercher un candidat') }}</label>
             <input id="counter-search" type="search" data-search autocomplete="off"
                    placeholder="{{ __('Nom ou numéro sur le bulletin') }}"
-                   class="mt-5 h-12 w-full rounded-md border border-line bg-paper-2 px-4 text-base text-text outline-none focus:border-action focus:ring-2 focus:ring-action/30">
+                   class="mt-3 h-12 w-full rounded-md border border-line bg-paper-2 px-4 text-base text-text outline-none focus:border-action focus:ring-2 focus:ring-action/30">
 
             @foreach ($decks as $deck)
-                <div class="mt-8" data-deck>
+                <div class="mt-4 sm:mt-8" data-deck>
                     @if ($decks->count() > 1 || $deck['seats'])
                         <h3 class="flex items-center gap-2 font-display text-lg font-semibold text-text">
                             <span class="h-2.5 w-2.5 rounded-full" style="background: {{ $deck['color'] }}" aria-hidden="true"></span>{{ $deck['label'] }}
@@ -83,31 +84,32 @@
         </div>
 
         {{-- Étape 2 : le compteur du candidat choisi --}}
-        <div data-step="count" hidden class="mt-10">
+        <div data-step="count" hidden class="scroll-mt-20">
             <div class="card overflow-hidden shadow-soft">
-                <div class="flex items-center gap-4 border-b border-line p-5" data-card style="border-top: 6px solid var(--c, #FF1F8E)">
-                    <img data-photo alt="" class="h-16 w-16 shrink-0 rounded-full object-cover" hidden>
-                    <span data-initials class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-paper-2 text-lg font-bold text-muted" dir="ltr"></span>
+                <div class="flex items-center gap-4 border-b border-line px-4 py-3 sm:p-5" data-card style="border-top: 6px solid var(--c, var(--color-signal))">
+                    <img data-photo alt="" class="h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16" hidden>
+                    <span data-initials class="flex h-14 w-14 shrink-0 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-paper-2 text-lg font-bold text-muted" dir="ltr"></span>
                     <div class="min-w-0">
                         <p class="mono text-xs uppercase tracking-[.08em] text-muted"><span>{{ __('N°') }}</span> <span data-number dir="ltr"></span> · <span data-label></span></p>
-                        <p data-name class="mt-1 font-display text-2xl font-bold leading-tight text-text"></p>
+                        <p data-name class="mt-1 font-display text-xl font-bold sm:text-2xl leading-tight text-text"></p>
                         <p data-other class="text-muted"></p>
                     </div>
                 </div>
 
-                <div class="px-5 pb-6 pt-8 text-center">
+                <div class="px-4 pb-4 pt-4 text-center sm:px-5 sm:pb-6 sm:pt-8">
                     <p id="counter-total-label" class="mono text-xs uppercase tracking-[.08em] text-muted">{{ __('Voix comptées') }}</p>
                     <p data-total aria-live="polite" aria-labelledby="counter-total-label" dir="ltr"
-                       class="mt-2 font-display text-[clamp(5rem,24vw,9rem)] font-extrabold leading-none tabular-nums text-text transition-transform duration-150">0</p>
-                    <p data-last class="mt-3 min-h-5 text-sm text-muted"></p>
+                       class="mt-1 font-display text-[clamp(3.5rem,min(24vw,13vh),9rem)] font-extrabold leading-none tabular-nums text-text transition-transform duration-150">0</p>
+                    <p data-last class="mt-2 min-h-5 text-sm text-muted"></p>
 
-                    <div class="mt-8 grid grid-cols-[1fr_2fr] gap-3">
+                    {{-- dir="ltr" : « + 1 » reste à droite, sous le pouce, en arabe comme en français. --}}
+                    <div class="mt-4 grid grid-cols-[1fr_2fr] gap-3 sm:mt-8" dir="ltr">
                         <button type="button" data-dec aria-label="{{ __('Retirer une voix') }}"
-                                class="flex h-24 items-center justify-center rounded-[14px] border-2 border-line bg-white font-display text-4xl font-bold text-text transition active:scale-95 disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal">
+                                class="flex h-[clamp(4.5rem,13vh,6rem)] items-center justify-center rounded-[14px] border-2 border-line bg-white font-display text-4xl font-bold text-text transition active:scale-95 disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal">
                             <span dir="ltr">−&#8239;1</span>
                         </button>
                         <button type="button" data-inc aria-label="{{ __('Ajouter une voix') }}"
-                                class="flex h-24 items-center justify-center rounded-[14px] bg-action font-display text-5xl font-bold text-white shadow-soft transition hover:bg-action-hover active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal">
+                                class="flex h-[clamp(4.5rem,13vh,6rem)] items-center justify-center rounded-[14px] bg-action font-display text-5xl font-bold text-white shadow-soft transition hover:bg-action-hover active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal">
                             <span dir="ltr">+&#8239;1</span>
                         </button>
                     </div>
@@ -116,12 +118,15 @@
             </div>
 
             {{-- Total de départ : pour qui arrive en cours de dépouillement ou reprend un décompte tenu ailleurs. --}}
-            <details class="card mt-6 px-5 py-4" data-set-box>
-                <summary class="cursor-pointer font-semibold text-text">{{ __('Fixer le total') }}</summary>
-                <form data-set class="mt-4" novalidate>
+            <details class="card group mt-4 px-5 sm:mt-6" data-set-box>
+                <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 font-semibold text-text [&::-webkit-details-marker]:hidden">
+                    {{ __('Fixer le total') }}
+                    @include('partials.icon', ['name' => 'chevron', 'class' => 'w-5 h-5 shrink-0 text-muted transition-transform group-open:rotate-180', 'stroke' => 2])
+                </summary>
+                <form data-set class="pb-4" novalidate>
                     <label for="counter-set" class="block text-sm text-muted">{{ __('Vous arrivez en cours de dépouillement ? Saisissez le nombre de voix déjà comptées : le compteur reprendra à partir de ce total.') }}</label>
                     <div class="mt-3 flex gap-3">
-                        <input id="counter-set" type="number" inputmode="numeric" min="0" max="99999" step="1" required dir="ltr"
+                        <input id="counter-set" type="text" inputmode="numeric" autocomplete="off" maxlength="6" required dir="ltr"
                                placeholder="10"
                                class="h-12 w-32 rounded-md border border-line bg-paper-2 px-4 text-lg font-semibold text-text tabular-nums outline-none focus:border-action focus:ring-2 focus:ring-action/30">
                         <button type="submit" class="btn btn-primary">{{ __('Appliquer') }}</button>
@@ -130,10 +135,14 @@
                 </form>
             </details>
 
-            <div class="mt-6 flex flex-wrap justify-between gap-3">
+            <div class="mt-4 flex flex-wrap justify-between gap-3 sm:mt-6">
                 <button type="button" data-change class="btn btn-ghost">{{ __('Changer de candidat') }}</button>
                 <button type="button" data-reset class="btn btn-ghost text-error">{{ __('Remettre à zéro') }}</button>
             </div>
+            <p class="mt-4 flex items-start gap-2 text-xs text-muted">
+                <span class="mt-px shrink-0 text-action">@include('partials.icon', ['name' => 'lock', 'class' => 'w-3.5 h-3.5'])</span>
+                {{ __('Décompte personnel et non officiel, gardé sur cet appareil.') }}
+            </p>
         </div>
     </section>
 
@@ -196,7 +205,7 @@
             $('[data-set-box]').open = false; setInput.value = ''; setError.hidden = true;
             render();
             keepAwake();
-            root.scrollIntoView({ block: 'start' });
+            count.scrollIntoView({ block: 'start' });
         }
 
         function change(delta) {
@@ -237,7 +246,9 @@
         setForm.addEventListener('submit', function (e) {
             e.preventDefault();
             if (!current) return;
-            var raw = setInput.value.trim(), n = Number(raw);
+            // Chiffres arabes (٠-٩) et persans (۰-۹) ramenés à 0-9 ; espaces ignorés.
+            var raw = setInput.value.replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x0660; })
+                .replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 0x06F0; }).replace(/\s+/g, ''), n = Number(raw);
             var ok = /^\d{1,5}$/.test(raw) && n <= 99999;
             setError.hidden = ok;
             if (!ok) { setInput.focus(); return; }

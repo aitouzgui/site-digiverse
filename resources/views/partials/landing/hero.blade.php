@@ -72,9 +72,9 @@
                 <svg class="hero-map-fallback absolute inset-0 h-full w-full sm:scale-[.7] lg:scale-100 xl:scale-[.7]" viewBox="-20 -20 520 440" fill="none">
                     <defs>
                         <linearGradient id="routeGrad" x1="0" x2="1" y1="0" y2="1">
-                            <stop offset="0" stop-color="#FF1F8E"/><stop offset="1" stop-color="#9B4DCA"/>
+                            <stop offset="0" style="stop-color: var(--color-signal)"/><stop offset="1" stop-color="#9B4DCA"/>
                         </linearGradient>
-                        <radialGradient id="hubGlow"><stop offset="0" stop-color="#FF1F8E" stop-opacity=".55"/><stop offset="1" stop-color="#FF1F8E" stop-opacity="0"/></radialGradient>
+                        <radialGradient id="hubGlow"><stop offset="0" style="stop-color: var(--color-signal)" stop-opacity=".55"/><stop offset="1" style="stop-color: var(--color-signal)" stop-opacity="0"/></radialGradient>
                     </defs>
                     <ellipse cx="240" cy="195" rx="{{ $rx }}" ry="{{ $ry }}" stroke="#2C2A3B" stroke-width="1.5" stroke-dasharray="3 6"/>
                     @foreach ($routes as $i => [$a, $b])
@@ -93,7 +93,7 @@
                     @foreach ($hubs as $key => [$x, $y, $label])
                         @php $isCore = $key === 'digiverse'; @endphp
                         <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ $isCore ? 48 : 22 }}" fill="url(#hubGlow)"/>
-                        <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ $isCore ? 9 : 5 }}" fill="#0B0A12" stroke="#FF1F8E" stroke-width="2.5"/>
+                        <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ $isCore ? 9 : 5 }}" fill="#0B0A12" style="stroke: var(--color-signal)" stroke-width="2.5"/>
                         @unless ($isCore)
                         {{-- Centré au-dessus (moitié haute) ou en dessous (moitié basse) du point : le libellé reste
                              dans le cadre sur téléphone, quel que soit le sens d'écriture. --}}

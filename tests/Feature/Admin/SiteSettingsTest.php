@@ -97,6 +97,44 @@ class SiteSettingsTest extends TestCase
             ->assertOk()->assertDontSee('Site officiel Avocatique X');
     }
 
+    public function test_boutique_page_and_footer_link_to_the_online_shop_in_both_languages(): void
+    {
+        $this->get(route('fr.pages.boutique'))->assertOk()
+            ->assertSee('href="https://digiverseboutique.com/"', false)
+            ->assertSee('Visiter la boutique en ligne');
+        $this->get(route('pages.boutique'))->assertOk()->assertSee('زيارة المتجر الإلكتروني');
+        $this->get(route('fr.home'))->assertSee('href="https://digiverseboutique.com/" target="_blank" rel="noopener"', false);
+
+        // Menu principal (ordinateur et mobile), sur toutes les pages.
+        $this->get(route('fr.about'))->assertSee('Visiter la boutique');
+        $this->get(route('about'))->assertSee('زيارة المتجر');
+    }
+
+    public function test_shop_url_keeps_its_default_when_details_were_saved_before_it_existed(): void
+    {
+        // Coordonnées enregistrées avant l'ajout du champ « Boutique en ligne ».
+        Setting::set('site_name', 'Digiverse');
+        Setting::set('site_email', 'bonjour@exemple.ma');
+        Setting::set('site_settings_saved', '1');
+
+        $this->get(route('fr.pages.boutique'))->assertSee('href="https://digiverseboutique.com/"', false);
+    }
+
+    public function test_shop_url_comes_from_the_back_office_and_an_empty_value_hides_it(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)
+            ->put(route('admin.settings.site'), ['site' => $this->site(['boutique_url' => 'https://boutique-test.example/'])])
+            ->assertSessionHasNoErrors();
+        $this->get(route('fr.pages.boutique'))->assertSee('href="https://boutique-test.example/"', false);
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.site'), ['site' => $this->site(['boutique_url' => ''])])
+            ->assertSessionHasNoErrors();
+        $this->get(route('fr.pages.boutique'))->assertDontSee('Visiter la boutique en ligne');
+        $this->get(route('fr.home'))->assertDontSee('Boutique en ligne')->assertDontSee('Visiter la boutique');
+    }
+
     public function test_the_page_title_and_the_404_page_follow_the_site_name(): void
     {
         $this->actingAs(User::factory()->admin()->create())

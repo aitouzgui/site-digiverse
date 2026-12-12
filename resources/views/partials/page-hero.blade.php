@@ -8,11 +8,12 @@
     $actions : true pour afficher les boutons démo / produits
     $external : [url, libellé] d'un site produit externe (facultatif)
     $narrow  : true pour une colonne de lecture (articles, légal)
+    $compact : true pour un en-tête bas (outils où le contenu doit apparaître tout de suite)
 --}}
 <header class="hero-ink on-ink relative isolate overflow-hidden text-white">
-    <div class="relative mx-auto px-4 pb-16 pt-32 sm:px-8 lg:pb-20 lg:pt-40 {{ ! empty($narrow) ? 'max-w-3xl' : 'max-w-5xl' }}">
+    <div class="relative mx-auto px-4 sm:px-8 {{ ! empty($compact) ? 'pb-8 pt-24 lg:pb-12 lg:pt-32' : 'pb-16 pt-32 lg:pb-20 lg:pt-40' }} {{ ! empty($narrow) ? 'max-w-3xl' : 'max-w-5xl' }}">
         @if (! empty($crumbs))
-        <nav aria-label="{{ __('Fil d’Ariane') }}" class="mono mb-8 text-xs uppercase tracking-[.08em] text-ink-400">
+        <nav aria-label="{{ __('Fil d’Ariane') }}" class="mono {{ ! empty($compact) ? 'mb-4' : 'mb-8' }} text-xs uppercase tracking-[.08em] text-ink-400">
             <ol class="flex flex-wrap items-center gap-2">
                 @foreach ($crumbs as $i => [$label, $url])
                     @if ($i > 0)<li aria-hidden="true" class="text-ink-700">/</li>@endif
@@ -27,9 +28,9 @@
         @if (! empty($eyebrow))
             <p class="eyebrow">{!! $eyebrow !!}</p>
         @endif
-        <h1 class="h-section mt-5 max-w-4xl">{{ $title }}</h1>
+        <h1 class="{{ ! empty($compact) ? 'font-display text-3xl font-bold leading-tight sm:text-4xl mt-3' : 'h-section mt-5' }} max-w-4xl">{{ $title }}</h1>
         @if (! empty($lead))
-            <p class="lead mt-6 max-w-2xl text-ink-300">{{ $lead }}</p>
+            <p class="{{ ! empty($compact) ? 'mt-3 text-base sm:text-lg' : 'lead mt-6' }} max-w-2xl text-ink-300">{{ $lead }}</p>
         @endif
         @if (! empty($meta))
             <p class="mono mt-6 text-xs uppercase tracking-[.08em] text-ink-400">{!! $meta !!}</p>

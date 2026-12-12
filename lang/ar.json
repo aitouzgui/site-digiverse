@@ -432,7 +432,7 @@
     "Étape": "المرحلة",
     "Étude des besoins": "دراسة الحاجيات",
     "étude, conception, développement, intégration, formation et support.": "الدراسة، والتصميم، والتطوير، والإدماج، والتكوين، والدعم.",
-    "Matricule": "رقم التسجيل",
+    "Matricule": "الرقم المهني",
     "Inscrit au barreau le :date": "مسجَّل في الهيئة بتاريخ :date",
     "Télécharger la vidéo": "تحميل الفيديو",
     "Le parcours": "المسار",
@@ -444,7 +444,6 @@
     "Suivre le dépouillement": "تتبّع الفرز",
     "Comptez les voix de votre candidat pendant le dépouillement. Décompte personnel, gardé sur votre appareil.": "احسبوا أصوات مرشّحكم أثناء الفرز. عدّ شخصي يبقى على جهازكم.",
     "Suivez les voix de votre candidat": "تابعوا أصوات مرشّحكم",
-    "Choisissez votre candidat, puis touchez « + 1 » à chaque bulletin lu en sa faveur. En cas d’erreur, « − 1 » retire une voix.": "اختاروا مرشّحكم، ثمّ المسوا « + 1 » عند قراءة كلّ ورقة لصالحه. في حال الخطأ، يحذف « − 1 » صوتاً.",
     "Décompte personnel et non officiel : il reste sur cet appareil, n’est envoyé à personne et n’est pas publié. Seuls les résultats proclamés font foi.": "عدّ شخصي وغير رسمي: يبقى على هذا الجهاز، ولا يُرسل إلى أيّ أحد ولا يُنشر. النتائج المعلنة وحدها هي المعتمدة.",
     "1. Choisissez votre candidat": "1. اختاروا مرشّحكم",
     "Rechercher un candidat": "البحث عن مرشّح",
@@ -466,6 +465,11 @@
     "Vous arrivez en cours de dépouillement ? Saisissez le nombre de voix déjà comptées : le compteur reprendra à partir de ce total.": "وصلتم أثناء الفرز؟ أدخلوا عدد الأصوات المحسوبة سابقاً: سيستأنف العدّاد انطلاقاً من هذا المجموع.",
     "Appliquer": "تطبيق",
     "Saisissez un nombre entier entre 0 et 99 999.": "أدخلوا عدداً صحيحاً بين 0 و99 999.",
-    "Total fixé à :n à :time": "تمّ تحديد المجموع في :n على الساعة :time",
-    "Remplacer le total actuel (:current) par :n ?": "استبدال المجموع الحالي (:current) بـ :n؟"
+    "Total fixé à :n à :time": "تمّ تحديد المجموع بـ :n على الساعة :time",
+    "Remplacer le total actuel (:current) par :n ?": "استبدال المجموع الحالي (:current) بـ :n؟",
+    "Choisissez votre candidat, puis ajoutez une voix à chaque bulletin lu en sa faveur.": "اختاروا مرشّحكم، ثمّ أضيفوا صوتاً عند قراءة كلّ ورقة لصالحه.",
+    "Décompte personnel et non officiel, gardé sur cet appareil.": "عدّ شخصي وغير رسمي، محفوظ على هذا الجهاز.",
+    "Les candidats au poste de bâtonnier": "المرشحون لمنصب النقيب",
+    "Boutique en ligne": "المتجر الإلكتروني",
+    "Visiter la boutique": "زيارة المتجر"
 }

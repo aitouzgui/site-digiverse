@@ -143,8 +143,8 @@
                             @foreach ([0, 0.5, 1] as $f)
                                 <line x1="0" x2="{{ $W }}" y1="{{ $H * $f }}" y2="{{ $H * $f }}" stroke="#E5E7EB" stroke-width="1" vector-effect="non-scaling-stroke" @if ($f < 1) stroke-dasharray="3 4" @endif />
                             @endforeach
-                            <path d="{{ $area }}" fill="#FF1F8E" fill-opacity="0.08" />
-                            <path d="{{ $line }}" fill="none" stroke="#E84800" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                            <path d="{{ $area }}" fill="#AD2184" fill-opacity="0.08" />
+                            <path d="{{ $line }}" fill="none" stroke="#AD2184" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
                         </svg>
                         <div id="ga-crosshair" class="pointer-events-none absolute inset-y-0 hidden w-px bg-gray-300"></div>
                         <div id="ga-dot" class="pointer-events-none absolute hidden h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-primary-700 shadow"></div>

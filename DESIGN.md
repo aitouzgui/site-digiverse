@@ -22,15 +22,16 @@ Tanger, Fès, Marrakech, Agadir, Oujda) et **signal orange** pour ce qui bouge.
 | `line` | `#E6DFD5` | Bordures sur fond clair |
 | `text` | `#16171D` | Texte principal (clair) |
 | `muted` | `#5B5F6B` | Texte secondaire (clair, ≥ 4,5:1 sur paper) |
-| `signal` | `#FF5500` | Marque : accents, points de route, focus sur fond sombre. **Jamais** pour du texte blanc dessus |
-| `action` | `#C93C00` | Boutons primaires sur fond clair (texte blanc ≥ 4,5:1), liens |
-| `action-hover` | `#A83200` | Survol bouton / lien |
+| `signal` | `#D9449F` | Marque sur fond sombre : accents, petits titres, focus (4,95:1 sur `ink-950`). Version claire de `action`. **Jamais** pour du texte blanc dessus |
+| `action` | `#AD2184` | **Couleur principale** : boutons primaires sur fond clair (texte blanc 6,3:1), liens |
+| `action-hover` | `#8E1A6C` | Survol bouton / lien |
 | `rose` | `#DB2C55` | Seul accent : fin du dégradé du logo, badge « Nouveau » |
 | `ok` | `#1F9D55` | Statut « Livrée » |
 | `warn` | `#C98A00` | Statut « Retardée » |
 | `error` | `#D12C2C` | Erreurs de formulaire, « Échec » |
 
-Sur fond sombre, le bouton primaire est `signal` avec texte `ink-950` (≈ 6,5:1).
+Sur fond sombre, le bouton primaire est `signal` avec texte `ink-950` (≈ 4,95:1).
+`#AD2184` pur n'est pas utilisé comme texte sur fond sombre : 3,1:1 seulement.
 Le dégradé `signal → rose` est réservé au logo, à la ligne de parcours animée et au
 badge de marque — pas au texte des titres.
 
