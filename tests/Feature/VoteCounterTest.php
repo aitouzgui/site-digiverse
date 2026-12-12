@@ -28,9 +28,10 @@ class VoteCounterTest extends TestCase
         $this->get(route('fr.vote.counter'))->assertOk()
             ->assertSee('Maître Visible')->assertDontSee('Brouillon Caché')
             ->assertSee('<meta name="robots" content="noindex, follow">', false)
-            ->assertSee('digiverse.vote-counter');
+            ->assertSee('digiverse.vote-counter')
+            ->assertSee('Fixer le total')->assertSee('id="counter-set"', false);
 
-        $this->get(route('vote.counter'))->assertOk()->assertSee('الأستاذ الظاهر')->assertSee('تتبّع الفرز');
+        $this->get(route('vote.counter'))->assertOk()->assertSee('الأستاذ الظاهر')->assertSee('تتبّع الفرز')->assertSee('تحديد المجموع');
     }
 
     public function test_counter_never_shows_official_votes(): void

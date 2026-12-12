@@ -461,5 +461,11 @@
     "Remettre à zéro le décompte de :name ? Cette action est définitive.": "إعادة عدّ :name إلى الصفر؟ هذا الإجراء نهائي.",
     "Décompte remis à zéro.": "تمّت إعادة العدّ إلى الصفر.",
     "Suivre le dépouillement de votre candidat": "تتبّعوا فرز أصوات مرشّحكم",
-    "Comptez ses voix au fil de la lecture des bulletins, sur votre téléphone.": "احسبوا أصواته مع قراءة أوراق التصويت، على هاتفكم."
+    "Comptez ses voix au fil de la lecture des bulletins, sur votre téléphone.": "احسبوا أصواته مع قراءة أوراق التصويت، على هاتفكم.",
+    "Fixer le total": "تحديد المجموع",
+    "Vous arrivez en cours de dépouillement ? Saisissez le nombre de voix déjà comptées : le compteur reprendra à partir de ce total.": "وصلتم أثناء الفرز؟ أدخلوا عدد الأصوات المحسوبة سابقاً: سيستأنف العدّاد انطلاقاً من هذا المجموع.",
+    "Appliquer": "تطبيق",
+    "Saisissez un nombre entier entre 0 et 99 999.": "أدخلوا عدداً صحيحاً بين 0 و99 999.",
+    "Total fixé à :n à :time": "تمّ تحديد المجموع في :n على الساعة :time",
+    "Remplacer le total actuel (:current) par :n ?": "استبدال المجموع الحالي (:current) بـ :n؟"
 }

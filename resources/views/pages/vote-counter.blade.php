@@ -115,6 +115,21 @@
                 </div>
             </div>
 
+            {{-- Total de départ : pour qui arrive en cours de dépouillement ou reprend un décompte tenu ailleurs. --}}
+            <details class="card mt-6 px-5 py-4" data-set-box>
+                <summary class="cursor-pointer font-semibold text-text">{{ __('Fixer le total') }}</summary>
+                <form data-set class="mt-4" novalidate>
+                    <label for="counter-set" class="block text-sm text-muted">{{ __('Vous arrivez en cours de dépouillement ? Saisissez le nombre de voix déjà comptées : le compteur reprendra à partir de ce total.') }}</label>
+                    <div class="mt-3 flex gap-3">
+                        <input id="counter-set" type="number" inputmode="numeric" min="0" max="99999" step="1" required dir="ltr"
+                               placeholder="10"
+                               class="h-12 w-32 rounded-md border border-line bg-paper-2 px-4 text-lg font-semibold text-text tabular-nums outline-none focus:border-action focus:ring-2 focus:ring-action/30">
+                        <button type="submit" class="btn btn-primary">{{ __('Appliquer') }}</button>
+                    </div>
+                    <p data-set-error hidden class="mt-2 text-sm text-error" role="alert">{{ __('Saisissez un nombre entier entre 0 et 99 999.') }}</p>
+                </form>
+            </details>
+
             <div class="mt-6 flex flex-wrap justify-between gap-3">
                 <button type="button" data-change class="btn btn-ghost">{{ __('Changer de candidat') }}</button>
                 <button type="button" data-reset class="btn btn-ghost text-error">{{ __('Remettre à zéro') }}</button>
@@ -127,6 +142,8 @@
             'last'    => __('Dernière action : :action à :time'),
             'reset'   => __('Remettre à zéro le décompte de :name ? Cette action est définitive.'),
             'resetOk' => __('Décompte remis à zéro.'),
+            'set'     => __('Total fixé à :n à :time'),
+            'replace' => __('Remplacer le total actuel (:current) par :n ?'),
         ];
     @endphp
     <script @nonce>
@@ -152,7 +169,10 @@
             total.textContent = n.toLocaleString('fr-FR');
             dec.disabled = n === 0;
             var l = state.last[current.id];
-            last.textContent = l ? t.last.replace(':action', l.a).replace(':time', new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })) : '';
+            var time = l ? new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+            last.textContent = !l ? '' : l.a === '='
+                ? t.set.replace(':n', l.n.toLocaleString('fr-FR')).replace(':time', time)
+                : t.last.replace(':action', l.a).replace(':time', time);
             if (action) {
                 total.style.transform = 'scale(' + (action === '+1' ? 1.08 : 0.94) + ')';
                 setTimeout(function () { total.style.transform = ''; }, 140);
@@ -173,6 +193,7 @@
             img.hidden = !d.photo; ini.hidden = !!d.photo;
             if (d.photo) img.src = d.photo; else ini.textContent = d.initials;
             pick.hidden = true; count.hidden = false;
+            $('[data-set-box]').open = false; setInput.value = ''; setError.hidden = true;
             render();
             keepAwake();
             root.scrollIntoView({ block: 'start' });
@@ -209,6 +230,23 @@
             if (!current || !confirm(t.reset.replace(':name', current.name))) return;
             delete state.counts[current.id]; delete state.last[current.id];
             save(); render(); last.textContent = t.resetOk;
+        });
+
+        // Fixer le total : valeur entière de 0 à 99 999, confirmée si elle remplace un décompte en cours.
+        var setForm = $('[data-set]'), setInput = $('#counter-set'), setError = $('[data-set-error]');
+        setForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!current) return;
+            var raw = setInput.value.trim(), n = Number(raw);
+            var ok = /^\d{1,5}$/.test(raw) && n <= 99999;
+            setError.hidden = ok;
+            if (!ok) { setInput.focus(); return; }
+            var before = state.counts[current.id] || 0;
+            if (before > 0 && before !== n && !confirm(t.replace.replace(':current', before.toLocaleString('fr-FR')).replace(':n', n.toLocaleString('fr-FR')))) return;
+            state.counts[current.id] = n;
+            state.last[current.id] = { a: '=', n: n, at: Date.now() };
+            save(); render(n >= before ? '+1' : '-1');
+            setInput.value = ''; $('[data-set-box]').open = false;
         });
 
         document.addEventListener('keydown', function (e) {
