@@ -87,6 +87,24 @@ if (mobileMenuBtn && mobileMenu) {
     });
 }
 
+// ── Sous-menu de la barre (desktop) : clic / clavier en plus du survol ──
+document.querySelectorAll('[data-nav-group]').forEach((group) => {
+    const btn = group.querySelector('button');
+    const setOpen = (open) => {
+        group.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', () => setOpen(!group.classList.contains('is-open')));
+    group.addEventListener('mouseenter', () => btn.setAttribute('aria-expanded', 'true'));
+    group.addEventListener('mouseleave', () => setOpen(false));
+    group.addEventListener('focusout', (e) => { if (!group.contains(e.relatedTarget)) setOpen(false); });
+    group.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { setOpen(false); a.blur(); }));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && group.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+    });
+    document.addEventListener('click', (e) => { if (!group.contains(e.target)) setOpen(false); });
+});
+
 // ── Ancres : défilement doux, compensé par la barre fixe, focus déplacé pour le clavier ──
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {

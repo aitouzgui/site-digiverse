@@ -1,15 +1,24 @@
 @php
     // Ancres de la page d'accueil : relatives sur l'accueil, absolues ailleurs (pages produit, blog, à propos).
     $anchorBase ??= Locales::isHome() ? '' : Locales::route('home');
-    $navLinks = [
-        ...match ($electionMode ?? \App\Models\Candidate::homepageMode()) {
+    $electionMode = $electionMode ?? \App\Models\Candidate::homepageMode();
+    // Premier élément : « Élections professionnelles », avec ses sous-éléments.
+    $electionLinks = [
+        ...match ($electionMode) {
             'candidates'         => [[$anchorBase.'#candidats', __('Candidats'), '#candidats']],
             'results', 'pending' => [[$anchorBase.'#resultats', __('Résultats'), '#resultats']],
             default              => [],
         },
+        [$anchorBase.'#vote', __('Vote électronique'), '#vote'],
+        [Locales::route('pages.vote.guide'), __('Comment voter'), null],
+        // Suivi du dépouillement : ouvert tant que la rubrique Candidats a des candidats publiés.
+        ...(in_array($electionMode, ['candidates', 'results', 'pending'], true)
+            ? [[Locales::route('vote.counter'), __('Suivre le dépouillement'), null]]
+            : []),
+    ];
+    $navLinks = [
         [$anchorBase.'#produits', __('Produits'), '#produits'],
         [$anchorBase.'#secteurs', __('Secteurs'), '#secteurs'],
-        [$anchorBase.'#vote', __('Vote électronique'), '#vote'],
         [$anchorBase.'#methode', __('Méthode'), '#methode'],
         [Locales::route('about'), __('À propos'), null],
         [$anchorBase.'#contact', __('Contact'), '#contact'],
@@ -33,6 +42,19 @@
             </a>
 
             <div class="hidden items-center gap-3.5 whitespace-nowrap xl:flex 2xl:gap-6">
+                <div class="nav-group" data-nav-group>
+                    <button type="button" class="nav-link inline-flex items-center gap-1" aria-expanded="false" aria-controls="nav-elections">
+                        {{ __('Élections professionnelles') }}
+                        <svg class="nav-caret h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div id="nav-elections" class="nav-dropdown">
+                        <ul class="rounded-2xl border border-white/10 bg-ink-950/95 p-2 shadow-2xl backdrop-blur-xl">
+                            @foreach ($electionLinks as [$href, $label, $spy])
+                            <li><a href="{{ $href }}" class="nav-sublink" @if ($spy) data-spy="{{ $spy }}" @elseif (url()->current() === $href) aria-current="true" @endif>{{ $label }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
                 @foreach ($navLinks as $link)
                     @php [$href, $label, $spy] = $link; $external = $link[3] ?? false; @endphp
                     <a href="{{ $href }}" class="nav-link" @if ($external) target="_blank" rel="noopener" @elseif ($spy) data-spy="{{ $spy }}" @elseif (url()->current() === $href) aria-current="true" @endif>{{ $label }}@if ($external) <span aria-hidden="true">↗</span>@endif</a>
@@ -57,13 +79,25 @@
         <!-- Menu mobile -->
         <div id="mobile-menu" class="hidden xl:hidden">
             <div class="mx-auto mt-2 max-w-7xl overflow-hidden rounded-3xl border border-white/10 bg-ink-950/95 p-3 backdrop-blur-xl">
+                <p class="px-4 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-signal">{{ __('Élections professionnelles') }}</p>
+                <ul class="grid gap-1 sm:grid-cols-2">
+                    @foreach ($electionLinks as [$href, $label])
+                    <li>
+                        <a href="{{ $href }}" class="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-medium text-white transition hover:bg-white/5">
+                            <span>{{ $label }}</span>
+                            <span class="mono text-xs text-ink-400">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        </a>
+                    </li>
+                    @endforeach
+                </ul>
+                <div class="my-2 border-t border-white/10"></div>
                 <ul class="grid gap-1 sm:grid-cols-2">
                     @foreach ($navLinks as $i => $link)
                     @php [$href, $label] = $link; $external = $link[3] ?? false; @endphp
                     <li>
                         <a href="{{ $href }}" @if ($external) target="_blank" rel="noopener" @endif class="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-medium text-white transition hover:bg-white/5">
                             <span>{{ $label }}@if ($external) <span aria-hidden="true">↗</span>@endif</span>
-                            <span class="mono text-xs text-ink-400">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="mono text-xs text-ink-400">{{ str_pad($i + 1 + count($electionLinks), 2, '0', STR_PAD_LEFT) }}</span>
                         </a>
                     </li>
                     @endforeach
