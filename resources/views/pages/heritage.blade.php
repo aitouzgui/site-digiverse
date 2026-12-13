@@ -64,7 +64,7 @@
                                 @if ($showNumber)
                                     <span class="mono absolute top-2 start-2 rounded-full bg-ink-950/80 px-2 py-0.5 text-[11px] text-white sm:top-3 sm:start-3 sm:px-2.5 sm:py-1 sm:text-xs">{{ __('N° :number', ['number' => $number]) }}</span>
                                 @endif
-                                <span class="mono absolute bottom-2 end-2 rounded-full bg-signal px-2 py-0.5 text-[11px] font-semibold text-ink-950 sm:bottom-3 sm:end-3 sm:px-3 sm:py-1 sm:text-sm" dir="ltr">{{ $president->termLabel() }}</span>
+                                <span class="mono absolute bottom-2 end-2 rounded-full bg-[#D9BC7A] px-2 py-0.5 text-[11px] font-semibold text-ink-950 sm:bottom-3 sm:end-3 sm:px-3 sm:py-1 sm:text-sm" dir="ltr">{{ $president->termLabel() }}</span>
                             </div>
                             <div class="flex flex-1 flex-col p-3 sm:p-5">
                                 <h3 class="font-display text-sm font-semibold leading-snug text-text sm:text-lg">{{ $president->nameFor($locale) }}</h3>
@@ -81,7 +81,7 @@
             </div>
         @endforeach
 
-        <blockquote class="mx-auto mt-16 max-w-3xl border-s-4 border-signal ps-6 font-display text-xl leading-relaxed text-text sm:text-2xl lg:mt-24">
+        <blockquote class="mx-auto mt-16 max-w-3xl border-s-4 border-[#D9BC7A] ps-6 font-display text-xl leading-relaxed text-text sm:text-2xl lg:mt-24">
             {{ HeritageShow::outroText($locale) }}
         </blockquote>
     </section>
