@@ -84,8 +84,11 @@ class SeoPagesAndBlogTest extends TestCase
             $this->get('/sitemap.xml')->assertSee($url);
         }
 
-        // La page « Vote » est la seule à avoir un guide.
-        $this->get(SeoPages::url('hotel-os', 'fr'))->assertDontSee('comment-voter');
+        // Le guide est lié depuis le menu sur toutes les pages, mais sa carte vidéo
+        // n'apparaît pas sur les pages des autres produits.
+        $this->get(SeoPages::url('hotel-os', 'fr'))
+            ->assertSee(\App\Support\Locales::route('pages.vote.guide', [], 'fr'))
+            ->assertDontSee(trans('vote_guide', [], 'fr')['video']['file'].'.jpg');
     }
 
     public function test_empty_blog_is_hidden_from_navigation_and_sitemap(): void
