@@ -1,0 +1,113 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\PastPresident;
+use App\Models\Setting;
+use App\Models\User;
+use App\Support\HeritageShow;
+use App\Support\PortraitProcessor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class PastPresidentsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::factory()->admin()->create();
+    }
+
+    public function test_guests_are_redirected_to_login(): void
+    {
+        $this->get(route('admin.heritage.index'))->assertRedirect(route('admin.login'));
+        $this->get(route('admin.heritage.settings'))->assertRedirect(route('admin.login'));
+    }
+
+    public function test_pages_render_and_menu_links_the_gallery(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->get(route('admin.heritage.index'))->assertOk()
+            ->assertSee('La galerie est vide.')
+            ->assertSee('href="'.route('admin.heritage.index').'"', false);
+        $this->get(route('admin.heritage.create'))->assertOk()->assertSee('Nouveau Bâtonnier');
+        $this->get(route('admin.heritage.settings'))->assertOk()
+            ->assertSee('Mémoire du Barreau')
+            ->assertSee('ذاكرة الهيئة');
+    }
+
+    public function test_new_entries_take_their_place_in_the_chronology_with_a_bounded_photo(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.heritage.store'), ['name_fr' => 'Maître Récent', 'term_start' => 2000, 'term_end' => 2002, 'is_active' => '1'])->assertRedirect();
+        $this->post(route('admin.heritage.store'), [
+            'name_fr' => 'Maître Ancien', 'name_ar' => 'النقيب', 'term_start' => 1980, 'is_active' => '1',
+            'photo' => UploadedFile::fake()->image('p.png', 2400, 3000),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame(['Maître Ancien', 'Maître Récent'], PastPresident::ordered()->pluck('name_fr')->all());
+
+        $old = PastPresident::where('name_fr', 'Maître Ancien')->first();
+        $this->assertSame('1980 – ?', $old->termLabel());
+        Storage::disk('public')->assertExists([$old->photo, PortraitProcessor::thumbPathFor($old->photo)]);
+        [$w, $h] = getimagesizefromstring(Storage::disk('public')->get($old->photo));
+        $this->assertSame(PortraitProcessor::MAX_EDGE, max($w, $h));
+
+        $this->get(route('admin.heritage.index'))->assertOk()->assertSeeInOrder(['Maître Ancien', 'Maître Récent']);
+
+        // Déplacer, retirer, supprimer.
+        $this->post(route('admin.heritage.move', $old), ['direction' => 'down'])->assertRedirect();
+        $this->assertSame(['Maître Récent', 'Maître Ancien'], PastPresident::ordered()->pluck('name_fr')->all());
+        $this->post(route('admin.heritage.sort'))->assertRedirect();
+        $this->assertSame(['Maître Ancien', 'Maître Récent'], PastPresident::ordered()->pluck('name_fr')->all());
+
+        $this->put(route('admin.heritage.toggle', $old))->assertRedirect();
+        $this->assertFalse($old->fresh()->is_active);
+
+        $photo = $old->photo;
+        $this->delete(route('admin.heritage.destroy', $old))->assertRedirect(route('admin.heritage.index'));
+        Storage::disk('public')->assertMissing($photo);
+    }
+
+    public function test_term_end_cannot_precede_term_start(): void
+    {
+        $this->actingAs($this->admin())
+            ->post(route('admin.heritage.store'), ['name_fr' => 'X', 'term_start' => 1990, 'term_end' => 1985])
+            ->assertSessionHasErrors('term_end');
+    }
+
+    public function test_settings_are_saved_and_defaults_fall_back_by_language(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin());
+
+        $this->put(route('admin.heritage.settings.update'), [
+            'intro_title_fr' => 'Hommage', 'intro_title_ar' => '',
+            'seconds' => 15, 'style' => 'doors', 'show_number' => '1',
+            'soundtrack' => UploadedFile::fake()->create('son.mp3', 200, 'audio/mpeg'),
+        ])->assertRedirect(route('admin.heritage.settings'))->assertSessionHasNoErrors();
+
+        $this->assertSame('Hommage', HeritageShow::introTitle('fr'));
+        $this->assertSame('ذاكرة الهيئة', HeritageShow::introTitle('ar'));
+        $this->assertSame(15, HeritageShow::seconds());
+        $this->assertSame('doors', HeritageShow::style());
+        $this->assertTrue(HeritageShow::showNumber());
+        $this->assertNotNull(HeritageShow::soundtrackPath());
+
+        $sound = HeritageShow::soundtrackPath();
+        $this->put(route('admin.heritage.settings.update'), ['seconds' => 15, 'style' => 'frame', 'show_number' => '0', 'remove_soundtrack' => '1'])
+            ->assertSessionHasNoErrors();
+        $this->assertFalse(HeritageShow::showNumber());
+        $this->assertNull(Setting::get(HeritageShow::SOUNDTRACK));
+        Storage::disk('public')->assertMissing($sound);
+
+        $this->put(route('admin.heritage.settings.update'), ['seconds' => 2, 'style' => 'autre'])
+            ->assertSessionHasErrors(['seconds', 'style']);
+    }
+}

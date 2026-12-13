@@ -155,7 +155,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->parameters(['candidats' => 'candidate'])
             ->names('candidates');
 
-        Route::get('/articles/{post}/apercu', [Admin\PostController::class, 'preview'])->name('posts.preview');
+        // Anciens Bâtonniers (« Mémoire du Barreau ») : la galerie et les réglages de sa présentation.
+        // Routes fixes avant la ressource : /anciens-batonniers/presentation serait sinon lu comme {president}.
+        Route::get('/anciens-batonniers/presentation', [Admin\PastPresidentController::class, 'editSettings'])->name('heritage.settings');
+        Route::put('/anciens-batonniers/presentation', [Admin\PastPresidentController::class, 'updateSettings'])->name('heritage.settings.update');
+        Route::post('/anciens-batonniers/trier', [Admin\PastPresidentController::class, 'sortChronologically'])->name('heritage.sort');
+        Route::post('/anciens-batonniers/{president}/deplacer', [Admin\PastPresidentController::class, 'move'])->name('heritage.move');
+        Route::put('/anciens-batonniers/{president}/statut', [Admin\PastPresidentController::class, 'toggle'])->name('heritage.toggle');
+        Route::resource('anciens-batonniers', Admin\PastPresidentController::class)
+            ->except(['show'])
+            ->parameters(['anciens-batonniers' => 'president'])
+            ->names('heritage');
+
+        Route::get('/articles/{post}/apercu',[Admin\PostController::class, 'preview'])->name('posts.preview');
         Route::resource('articles', Admin\PostController::class)
             ->except(['show'])
             ->parameters(['articles' => 'post'])
