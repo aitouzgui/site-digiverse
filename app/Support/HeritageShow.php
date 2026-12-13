@@ -85,6 +85,12 @@ final class HeritageShow
         return array_key_exists($style, self::STYLES) ? $style : 'frame';
     }
 
+    /** Ce portrait (rang 0…n dans la présentation) s'ouvre-t-il par la double porte ? */
+    public static function opensWithDoors(string $style, int $index): bool
+    {
+        return $style === 'doors' || ($style === 'alternate' && $index % 2 === 1);
+    }
+
     public static function showNumber(): bool
     {
         return (bool) Setting::get(self::SHOW_NUMBER, false);

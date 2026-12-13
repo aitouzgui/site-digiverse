@@ -108,6 +108,29 @@ class PastPresidentsTest extends TestCase
         $this->get('/sitemap.xml')->assertSee(route('heritage'))->assertSee(route('fr.heritage'));
     }
 
+    public function test_ceremony_follows_the_presentation_settings(): void
+    {
+        foreach ([1959, 1961, 1963] as $i => $year) {
+            PastPresident::create(['name_fr' => "Maître N{$i}", 'term_start' => $year, 'sort_order' => $i + 1, 'is_active' => true]);
+        }
+        Setting::set(HeritageShow::SECONDS, '15');
+        Setting::set(HeritageShow::STYLE, 'alternate');
+        Setting::set(HeritageShow::SHOW_NUMBER, '1');
+        Setting::set(HeritageShow::OUTRO_TEXT_FR, 'Merci aux Bâtonniers.');
+
+        $html = $this->get('/fr/memoire-du-barreau')->assertOk()
+            ->assertSee('Lancer la cérémonie')
+            ->assertSee('data-mb-seconds="15"', false)
+            ->assertSee('N° 3')
+            ->assertSee('Merci aux Bâtonniers.')
+            ->getContent();
+
+        // Alternance : la double porte sur un portrait sur deux (le 2e).
+        $this->assertSame(1, substr_count($html, 'class="mb-doors"'));
+        // Un carton de décennie au premier portrait de chaque décennie seulement.
+        $this->assertSame(2, substr_count($html, 'data-mb-chapter="'));
+    }
+
     public function test_term_end_cannot_precede_term_start(): void
     {
         $this->actingAs($this->admin())

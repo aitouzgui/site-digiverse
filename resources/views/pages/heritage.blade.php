@@ -33,16 +33,16 @@
     </script>
 @endpush
 
-@section('content')
-    @include('partials.page-hero', [
-        'crumbs'  => [[__('Accueil'), Locales::route('home')], [__('Mémoire du Barreau'), null]],
-        'eyebrow' => e(__('Barreau des avocats de Casablanca')),
-        'title'   => HeritageShow::introTitle($locale),
-        'lead'    => HeritageShow::introText($locale),
-        'meta'    => e(__(':count mandats', ['count' => $presidents->count()]).' · '.$first.' – '.$last),
-    ])
+@section('no_floating', '1')
 
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-8 lg:py-20">
+@section('content')
+    {{-- Cérémonie : carrousel plein écran (titre H1 sur son carton d'ouverture). --}}
+    @include('partials.heritage-ceremony', ['presidents' => $presidents])
+
+    <section id="galerie" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-8 lg:py-20">
+        <p class="eyebrow">{{ __('Toute la galerie') }}</p>
+        <p class="mt-3 max-w-2xl text-muted">{{ __(':count mandats', ['count' => $presidents->count()]) }} · {{ $first }} – {{ $last }}</p>
+        <div class="mt-10"></div>
         @foreach ($decades as $decade => $rows)
             <div @class(['mt-14 lg:mt-20' => ! $loop->first])>
                 <h2 class="flex items-center gap-4 font-display text-2xl font-bold text-text sm:text-3xl">
