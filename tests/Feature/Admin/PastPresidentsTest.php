@@ -75,6 +75,39 @@ class PastPresidentsTest extends TestCase
         Storage::disk('public')->assertMissing($photo);
     }
 
+    public function test_public_page_is_hidden_until_an_entry_is_published(): void
+    {
+        PastPresident::create(['name_fr' => 'Maître Retiré', 'term_start' => 1990, 'is_active' => false]);
+
+        $this->get('/fr/memoire-du-barreau')->assertNotFound();
+        $this->get('/fr')->assertOk()->assertDontSee('memoire-du-barreau');
+        $this->get('/sitemap.xml')->assertDontSee('memoire-du-barreau');
+    }
+
+    public function test_public_page_lists_published_entries_by_decade_in_each_language(): void
+    {
+        PastPresident::create(['name_fr' => 'Maître Premier', 'name_ar' => 'الأستاذ الأول', 'term_start' => 1959, 'term_end' => 1961,
+            'biography_fr' => 'Bâtisseur de l’Ordre.', 'sort_order' => 1, 'is_active' => true]);
+        PastPresident::create(['name_fr' => 'Maître Second', 'term_start' => 1975, 'term_end' => 1977, 'sort_order' => 2, 'is_active' => true]);
+        PastPresident::create(['name_fr' => 'Maître Retiré', 'term_start' => 1980, 'sort_order' => 3, 'is_active' => false]);
+        Setting::set(HeritageShow::INTRO_TITLE_FR, 'Hommage aux Bâtonniers');
+
+        $this->get('/fr/memoire-du-barreau')->assertOk()
+            ->assertSee('Hommage aux Bâtonniers')
+            ->assertSeeInOrder(['Années 1950', '1959 – 1961', 'Maître Premier', 'Bâtisseur de l’Ordre.', 'Années 1970', 'Maître Second'])
+            ->assertSee('الأستاذ الأول')
+            ->assertDontSee('Maître Retiré');
+
+        // Arabe : titre par défaut traduit, nom arabe en premier, repli sur le français.
+        $this->get('/memoire-du-barreau')->assertOk()
+            ->assertSee('ذاكرة الهيئة')
+            ->assertSeeInOrder(['سنوات 1950', 'الأستاذ الأول', 'Maître Premier'])
+            ->assertSee('Maître Second');
+
+        $this->get('/fr')->assertSee(route('fr.heritage'));
+        $this->get('/sitemap.xml')->assertSee(route('heritage'))->assertSee(route('fr.heritage'));
+    }
+
     public function test_term_end_cannot_precede_term_start(): void
     {
         $this->actingAs($this->admin())

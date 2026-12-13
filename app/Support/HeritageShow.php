@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\PastPresident;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Storage;
 
@@ -101,6 +102,23 @@ final class HeritageShow
         $path = self::soundtrackPath();
 
         return $path === null ? null : asset('storage/'.$path);
+    }
+
+    /**
+     * Fiches publiées (dans la présentation), dans l'ordre de la galerie.
+     *
+     * @return \Illuminate\Support\Collection<int, PastPresident>
+     */
+    public static function presidents(): \Illuminate\Support\Collection
+    {
+        return PastPresident::where('is_active', true)->ordered()->get();
+    }
+
+    /** La page publique « Mémoire du Barreau » a-t-elle quelque chose à montrer ? */
+    public static function isPublic(): bool
+    {
+        // rescue : comme le lien du blog, une base indisponible ne doit pas casser le menu.
+        return once(fn () => rescue(fn () => PastPresident::where('is_active', true)->exists(), false, false));
     }
 
     private static function text(string $locale, string $frenchKey, string $arabicKey, string $default): string

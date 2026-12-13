@@ -51,6 +51,14 @@ foreach (Locales::SUPPORTED as $data) {
                 return view('pages.vote-counter', ['decks' => $decks]);
             })->name('vote.counter');
 
+            // Mémoire du Barreau : galerie des anciens Bâtonniers (gérée dans le back office).
+            Route::get('/memoire-du-barreau', function () {
+                $presidents = \App\Support\HeritageShow::presidents();
+                abort_if($presidents->isEmpty(), 404);
+
+                return view('pages.heritage', ['presidents' => $presidents]);
+            })->name('heritage');
+
             // Blog
             Route::get('/blog',[BlogController::class, 'index'])->name('blog.index');
             Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
@@ -197,6 +205,8 @@ Route::get('/sitemap.xml', function () {
         ['route' => 'blog.index',      'priority' => '0.6', 'changefreq' => 'weekly'],
         ...array_map(fn ($key) => ['route' => "pages.{$key}", 'priority' => '0.8', 'changefreq' => 'monthly'], array_keys(SeoPages::PAGES)),
         ['route' => 'pages.vote.guide', 'priority' => '0.7', 'changefreq' => 'monthly'],
+        // Mémoire du Barreau : seulement si une fiche est publiée (sinon 404).
+        ...(\App\Support\HeritageShow::isPublic() ? [['route' => 'heritage', 'priority' => '0.6', 'changefreq' => 'yearly']] : []),
     ];
 
     $lastmod = now()->toDateString();

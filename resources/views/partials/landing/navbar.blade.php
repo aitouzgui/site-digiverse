@@ -15,6 +15,8 @@
         ...(in_array($electionMode, ['candidates', 'results', 'pending'], true)
             ? [[Locales::route('vote.counter'), __('Suivre le dépouillement'), null]]
             : []),
+        // Galerie des anciens Bâtonniers, dès qu'une fiche est publiée.
+        ...(\App\Support\HeritageShow::isPublic() ? [[Locales::route('heritage'), __('Mémoire du Barreau'), null]] : []),
     ];
     $navLinks = [
         [$anchorBase.'#produits', __('Produits'), '#produits'],
