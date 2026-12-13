@@ -42,13 +42,28 @@
     .mb-slides{position:absolute;inset:0}
     .mb-slide{position:absolute;inset:0;display:grid;align-items:center;gap:clamp(1.5rem,4vw,4.5rem);grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);padding:6.5rem clamp(1.25rem,6vw,7rem) 9.5rem;opacity:0;visibility:hidden;transition:opacity 1.1s ease,visibility 0s linear 1.1s}
     .mb-slide.is-active{opacity:1;visibility:visible;transition:opacity 1.1s ease .15s,visibility 0s}
-    @media (max-width:767px){.mb-slide{grid-template-columns:1fr;align-content:center;padding:5.5rem 1.25rem 9rem;gap:1.25rem;text-align:center}}
+    /* Mobile : colonne ; le portrait prend la hauteur laissée par le texte, rien ne passe sous le menu ni sous les commandes. */
+    @media (max-width:767px){
+        .mb-stage .mb-slide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:5rem 1.25rem 6.75rem;text-align:center}
+        .mb-stage .mb-portrait{flex:1 1 0;min-height:110px;max-height:46svh;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center}
+        .mb-stage .mb-frame{height:100%;width:auto;max-width:64vw}
+        .mb-stage .mb-reflect{display:none}
+        .mb-stage .mb-text{flex:none;width:100%}
+        .mb-stage .mb-term{margin-top:0;font-size:1.45rem}
+        .mb-stage .mb-name{margin-top:.6rem;font-size:clamp(1.4rem,6.4vw,1.9rem)}
+        .mb-stage .mb-other{margin-top:.35rem;font-size:.95rem}
+        .mb-stage .mb-rule{margin-top:.8rem}
+        .mb-stage .mb-bio{margin-top:.75rem;font-size:.92rem;line-height:1.55}
+    }
+    @media (max-width:767px) and (max-height:700px){
+        .mb-stage .mb-rule{display:none}
+        .mb-stage .mb-bio{-webkit-line-clamp:2}
+    }
 
     /* Cadre doré en volume, lente caméra */
     .mb-portrait{justify-self:center;perspective:1400px;width:min(100%,30vw,430px,calc((min(100svh,1100px) - 18rem) * .8));min-width:180px}
     .mb-stage:fullscreen .mb-portrait{width:min(100%,32vw,560px,calc((100vh - 18rem) * .8))}
-    @media (max-width:767px){.mb-portrait{width:min(58vw,calc((100svh - 24rem) * .8));min-width:140px}}
-    .mb-frame{position:relative;aspect-ratio:4/5;padding:clamp(8px,1vw,14px);border-radius:6px;background:linear-gradient(135deg,var(--gold-3),var(--gold-2) 28%,var(--gold) 52%,#8A5E17 78%,var(--gold-3));box-shadow:0 50px 90px -30px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.12) inset,0 0 70px rgba(232,199,126,.18);transform:rotateY(-14deg) rotateX(4deg) scale(.92);transform-style:preserve-3d}
+        .mb-frame{position:relative;aspect-ratio:4/5;padding:clamp(8px,1vw,14px);border-radius:6px;background:linear-gradient(135deg,var(--gold-3),var(--gold-2) 28%,var(--gold) 52%,#8A5E17 78%,var(--gold-3));box-shadow:0 50px 90px -30px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.12) inset,0 0 70px rgba(232,199,126,.18);transform:rotateY(-14deg) rotateX(4deg) scale(.92);transform-style:preserve-3d}
     [dir=rtl] .mb-frame{transform:rotateY(14deg) rotateX(4deg) scale(.92)}
     .mb-slide.is-active .mb-frame{animation:mb-camera calc(var(--dur) + 1.5s) cubic-bezier(.25,.6,.3,1) forwards}
     [dir=rtl] .mb-slide.is-active .mb-frame{animation-name:mb-camera-rtl}
@@ -93,7 +108,7 @@
     .mb-ghost{position:absolute;inset-inline-end:-2vw;top:50%;z-index:-1;font:800 clamp(8rem,26vw,24rem)/1 var(--font-display);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(232,199,126,.13);transform:translateY(-50%);opacity:0;transition:opacity 1.2s ease;pointer-events:none;white-space:nowrap}
     .mb-slide.is-active .mb-ghost{opacity:1;animation:mb-ghost calc(var(--dur) + 2s) linear forwards}
     @keyframes mb-ghost{from{transform:translate(4%,-50%)}to{transform:translate(-4%,-50%)}}
-    @media (max-width:767px){.mb-ghost{top:28%}}
+    @media (max-width:767px){.mb-ghost{top:30%;font-size:clamp(6rem,34vw,9rem)}}
 
     /* Carton de décennie */
     .mb-chapter{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(7,6,12,.55),rgba(7,6,12,.92))}
@@ -112,6 +127,7 @@
     .mb-crest{display:flex;align-items:center;gap:.9rem;font:500 .75rem/1 var(--font-mono);letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
     .mb-crest::before,.mb-crest::after{content:"";width:3rem;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
     .mb-crest::after{transform:scaleX(-1)}
+    @media (max-width:639px){.mb-crest{gap:.6rem;letter-spacing:.14em;font-size:.68rem}.mb-crest::before,.mb-crest::after{width:1.25rem;flex:none}}
     .mb-start{margin-top:2.2rem;display:inline-flex;align-items:center;gap:.8rem;border-radius:999px;padding:1rem 1.9rem;font-weight:600;color:#1a1206;background:linear-gradient(135deg,var(--gold-3),var(--gold) 45%,var(--gold-2));box-shadow:0 12px 40px -10px rgba(232,199,126,.65);transition:transform .25s ease,box-shadow .25s ease}
     .mb-start:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 18px 50px -10px rgba(232,199,126,.85)}
     .mb-start:focus-visible,.mb-btn:focus-visible,.mb-thumb:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -152,6 +168,33 @@
     .mb-skip{position:absolute;inset-inline-end:1.2rem;bottom:1.2rem;z-index:9;font-size:.85rem;color:rgba(255,255,255,.65)}
     .mb-skip:hover{color:#fff}
     .mb-stage.is-playing .mb-skip{display:none}
+
+    /* Téléphone à l'horizontale (écran bas) : tout tient dans la hauteur, portrait à côté du texte. */
+    @media (max-height:520px) and (orientation:landscape){
+        .mb-stage{min-height:0}
+        .mb-stage .mb-slide{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:1.5rem;padding:4.4rem clamp(1.25rem,5vw,3rem) 4.75rem;text-align:start}
+        .mb-stage .mb-slide--outro{display:flex;text-align:center}
+        .mb-stage .mb-portrait{flex:none;display:block;width:calc((100svh - 9.75rem) * .8);min-width:0;max-height:none}
+        .mb-stage .mb-frame{height:auto;width:100%;max-width:none}
+        .mb-stage .mb-reflect,.mb-stage .mb-rule{display:none}
+        .mb-stage .mb-text{width:auto;margin-inline:0}
+        .mb-stage .mb-term{margin-top:0;font-size:1.3rem}
+        .mb-stage .mb-name{margin-top:.4rem;font-size:1.5rem}
+        .mb-stage .mb-other{margin-top:.25rem;font-size:.9rem}
+        .mb-stage .mb-bio{margin-top:.5rem;font-size:.88rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .mb-stage .mb-ghost{top:50%;font-size:9rem}
+        .mb-stage .mb-cover{padding:4rem 1.5rem 1.25rem}
+        .mb-stage .mb-cover h1{margin-top:.5rem;font-size:2.3rem}
+        .mb-stage .mb-cover p.mb-lead{margin-top:.5rem;font-size:.95rem}
+        .mb-stage .mb-start{margin-top:.9rem;padding:.7rem 1.4rem}
+        .mb-stage .mb-cover .mb-intro-meta{margin-top:.7rem}
+        .mb-stage .mb-bar{padding-bottom:.55rem}
+        .mb-stage .mb-row{margin-top:.45rem}
+        .mb-stage .mb-btn{height:2.25rem;width:2.25rem}
+        .mb-stage .mb-mosaic img,.mb-stage .mb-mosaic b{width:32px}
+        .mb-stage .mb-outro-text{margin-top:.9rem;font-size:1.15rem}
+        .mb-stage .mb-slide--outro .mb-crest{display:none}
+    }
 
     @media (prefers-reduced-motion:reduce){
         .mb-particles,.mb-canvas::after{display:none}
@@ -243,7 +286,7 @@
             <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
             {{ __('Lancer la cérémonie') }}
         </button>
-        <p class="mb-intro-meta" dir="ltr">{{ __(':count mandats', ['count' => $presidents->count()]) }} · {{ $presidents->min('term_start') }} – {{ $presidents->max(fn ($p) => $p->term_end ?? $p->term_start) }}</p>
+        <p class="mb-intro-meta">{{ __(':count mandats', ['count' => $presidents->count()]) }} · <bdi dir="ltr">{{ $presidents->min('term_start') }} – {{ $presidents->max(fn ($p) => $p->term_end ?? $p->term_start) }}</bdi></p>
     </div>
     <a href="#galerie" class="mb-skip">{{ __('Voir la galerie') }} ↓</a>
 

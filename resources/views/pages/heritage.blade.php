@@ -41,16 +41,16 @@
 
     <section id="galerie" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-8 lg:py-20">
         <p class="eyebrow">{{ __('Toute la galerie') }}</p>
-        <p class="mt-3 max-w-2xl text-muted">{{ __(':count mandats', ['count' => $presidents->count()]) }} · {{ $first }} – {{ $last }}</p>
+        <p class="mt-3 max-w-2xl text-muted">{{ __(':count mandats', ['count' => $presidents->count()]) }} · <bdi dir="ltr">{{ $first }} – {{ $last }}</bdi></p>
         <div class="mt-10"></div>
         @foreach ($decades as $decade => $rows)
-            <div @class(['mt-14 lg:mt-20' => ! $loop->first])>
-                <h2 class="flex items-center gap-4 font-display text-2xl font-bold text-text sm:text-3xl">
+            <div @class(['mt-10 sm:mt-14 lg:mt-20' => ! $loop->first])>
+                <h2 class="flex items-center gap-4 font-display text-xl font-bold text-text sm:text-3xl">
                     <span>{{ __('Années :decade', ['decade' => $decade]) }}</span>
                     <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
                 </h2>
 
-                <ul class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                     @foreach ($rows as [$president, $number])
                         @php $other = $locale === 'ar' ? $president->name_fr : $president->name_ar; @endphp
                         <li class="card reveal flex flex-col overflow-hidden">
@@ -59,20 +59,20 @@
                                     <img src="{{ $photo }}" alt="{{ $president->nameFor($locale) }}" loading="lazy" decoding="async"
                                          class="h-full w-full object-cover object-top">
                                 @else
-                                    <span class="flex h-full w-full items-center justify-center font-display text-5xl font-bold text-ink-400" aria-hidden="true">{{ $president->initials() }}</span>
+                                    <span class="flex h-full w-full items-center justify-center font-display text-3xl sm:text-5xl font-bold text-ink-400" aria-hidden="true">{{ $president->initials() }}</span>
                                 @endif
                                 @if ($showNumber)
-                                    <span class="mono absolute top-3 start-3 rounded-full bg-ink-950/80 px-2.5 py-1 text-xs text-white">{{ __('N° :number', ['number' => $number]) }}</span>
+                                    <span class="mono absolute top-2 start-2 rounded-full bg-ink-950/80 px-2 py-0.5 text-[11px] text-white sm:top-3 sm:start-3 sm:px-2.5 sm:py-1 sm:text-xs">{{ __('N° :number', ['number' => $number]) }}</span>
                                 @endif
-                                <span class="mono absolute bottom-3 end-3 rounded-full bg-signal px-3 py-1 text-sm font-semibold text-ink-950" dir="ltr">{{ $president->termLabel() }}</span>
+                                <span class="mono absolute bottom-2 end-2 rounded-full bg-signal px-2 py-0.5 text-[11px] font-semibold text-ink-950 sm:bottom-3 sm:end-3 sm:px-3 sm:py-1 sm:text-sm" dir="ltr">{{ $president->termLabel() }}</span>
                             </div>
-                            <div class="flex flex-1 flex-col p-5">
-                                <h3 class="font-display text-lg font-semibold leading-snug text-text">{{ $president->nameFor($locale) }}</h3>
+                            <div class="flex flex-1 flex-col p-3 sm:p-5">
+                                <h3 class="font-display text-sm font-semibold leading-snug text-text sm:text-lg">{{ $president->nameFor($locale) }}</h3>
                                 @if ($other && trim($other) !== $president->nameFor($locale))
-                                    <p class="mt-1 text-sm text-muted" dir="{{ $locale === 'ar' ? 'ltr' : 'rtl' }}">{{ $other }}</p>
+                                    <p class="mt-1 text-xs text-muted sm:text-sm" dir="{{ $locale === 'ar' ? 'ltr' : 'rtl' }}">{{ $other }}</p>
                                 @endif
                                 @if ($bio = $president->biographyFor($locale))
-                                    <p class="mt-3 text-sm leading-relaxed text-muted">{{ $bio }}</p>
+                                    <p class="mt-2 text-xs leading-relaxed text-muted sm:mt-3 sm:text-sm">{{ $bio }}</p>
                                 @endif
                             </div>
                         </li>
