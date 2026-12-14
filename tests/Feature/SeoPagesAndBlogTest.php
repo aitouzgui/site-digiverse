@@ -72,16 +72,26 @@ class SeoPagesAndBlogTest extends TestCase
             $this->assertFileExists(public_path('assets/videos/'.$guide['video']['file'].'.mp4'));
             $this->assertFileExists(public_path('assets/videos/'.$guide['video']['file'].'.jpg'));
 
+            // Vidéo masquée par défaut (config site.vote_guide_video) : la page reste en ligne
+            // et liée depuis le menu, sans la vidéo ni les cartes vidéo qui y mènent.
             $this->get($url)
                 ->assertOk()
                 ->assertSee(e($guide['h1']), false)
-                ->assertSee('assets/videos/'.$guide['video']['file'].'.mp4')
-                ->assertSee('"@type":"VideoObject"', false)
+                ->assertDontSee('assets/videos/'.$guide['video']['file'].'.mp4')
+                ->assertDontSee('"@type":"VideoObject"', false)
                 ->assertSee('"@type":"FAQPage"', false);
-
-            $this->get(SeoPages::url('vote', $locale))->assertSee($url);
-            $this->get(\App\Support\Locales::route('home', [], $locale))->assertSee($url)->assertSee($guide['video']['file'].'.jpg');
+            $this->get(SeoPages::url('vote', $locale))->assertSee($url)->assertDontSee(__('Comment voter : le parcours de l’électeur en vidéo', [], $locale));
+            $this->get(\App\Support\Locales::route('home', [], $locale))->assertSee($url)->assertDontSee($guide['video']['file'].'.jpg');
             $this->get('/sitemap.xml')->assertSee($url);
+
+            // Réactivée, la vidéo réapparaît partout.
+            config(['site.vote_guide_video' => true]);
+            $this->get($url)
+                ->assertSee('assets/videos/'.$guide['video']['file'].'.mp4')
+                ->assertSee('"@type":"VideoObject"', false);
+            $this->get(SeoPages::url('vote', $locale))->assertSee(__('Comment voter : le parcours de l’électeur en vidéo', [], $locale));
+            $this->get(\App\Support\Locales::route('home', [], $locale))->assertSee($guide['video']['file'].'.jpg');
+            config(['site.vote_guide_video' => false]);
         }
 
         // Le guide est lié depuis le menu sur toutes les pages, mais sa carte vidéo

@@ -46,7 +46,8 @@
                 @endforeach
             </div>
 
-            {{-- Guide de l'électeur en vidéo (page « Comment voter ») --}}
+            {{-- Guide de l'électeur en vidéo (page « Comment voter ») ; interrupteur : config site.vote_guide_video --}}
+            @if (config('site.vote_guide_video'))
             @php $guide = trans('vote_guide'); @endphp
             <a href="{{ Locales::route('pages.vote.guide') }}" class="card group reveal mt-10 flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-soft sm:flex-row sm:items-center">
                 <span class="relative block aspect-video shrink-0 overflow-hidden bg-ink-950 sm:w-80">
@@ -66,5 +67,6 @@
                     <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-action">{{ __('Voir la vidéo') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 rtl:-scale-x-100', 'stroke' => 2])</span>
                 </span>
             </a>
+            @endif
         </div>
     </section>

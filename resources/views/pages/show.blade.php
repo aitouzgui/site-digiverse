@@ -85,8 +85,8 @@
                 </section>
             @endforeach
 
-            {{-- Guide de l'électeur en vidéo, pour une page qui en a un (route « pages.{clé}.guide ») --}}
-            @if (Route::has(Locales::routeName("pages.{$key}.guide")))
+            {{-- Guide de l'électeur en vidéo, pour une page qui en a un (route « pages.{clé}.guide ») ; interrupteur : config site.vote_guide_video --}}
+            @if (config('site.vote_guide_video') && Route::has(Locales::routeName("pages.{$key}.guide")))
                 <a href="{{ Locales::route("pages.{$key}.guide") }}" class="card group reveal flex items-center gap-5 p-6 transition duration-300 hover:-translate-y-1 hover:shadow-soft">
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-text text-white transition-colors group-hover:bg-action">
                         @include('partials.icon', ['name' => 'eye', 'class' => 'w-5 h-5'])

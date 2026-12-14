@@ -28,6 +28,10 @@ return [
     'avocatique_url' => 'https://avocatiquex.com/',
     'boutique_url'   => 'https://digiverseboutique.com/', // boutique en ligne (fournitures de bureau pour avocats)
 
+    // Vidéo du guide de l'électeur (« Comment voter ») : masquée pour l'instant.
+    // Passer à true réaffiche la vidéo sur sa page et les cartes qui y mènent (accueil, page Vote).
+    'vote_guide_video' => false,
+
     // Premier compte du back office, créé par `php artisan db:seed --class=AdminSeeder`.
     // Sans mot de passe fourni, le seeder en génère un et l'affiche une seule fois.
     'admin' => [

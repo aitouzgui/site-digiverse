@@ -3,6 +3,7 @@
 
 @php
     $video = $guide['video'];
+    $showVideo = config('site.vote_guide_video');
     $videoUrl = asset('assets/videos/'.$video['file'].'.mp4');
     $posterUrl = asset('assets/videos/'.$video['file'].'.jpg');
     $voteUrl = \App\Support\SeoPages::url('vote');
@@ -26,7 +27,7 @@
                         ['@type' => 'ListItem', 'position' => 3, 'name' => $guide['menu'], 'item' => Locales::route('pages.vote.guide')],
                     ],
                 ],
-                [
+                ...($showVideo ? [[
                     '@type'        => 'VideoObject',
                     'name'         => $guide['title'],
                     'description'  => $guide['description'],
@@ -35,7 +36,7 @@
                     'contentUrl'   => $videoUrl,
                     'uploadDate'   => '2026-12-11',
                     'duration'     => 'PT'.intdiv($video['seconds'], 60).'M'.($video['seconds'] % 60).'S',
-                ],
+                ]] : []),
                 [
                     '@type'      => 'FAQPage',
                     'inLanguage' => app()->getLocale(),
@@ -57,7 +58,8 @@
         'lead'    => $guide['intro'],
     ])
 
-    {{-- La vidéo, dans la langue de la page --}}
+    {{-- La vidéo, dans la langue de la page (interrupteur : config site.vote_guide_video) --}}
+    @if ($showVideo)
     <section class="mx-auto max-w-5xl px-4 pt-16 sm:px-8 lg:pt-20" aria-labelledby="video-title">
         <h2 id="video-title" class="font-display text-3xl font-bold text-text">{{ $video['title'] }}</h2>
         <div class="card mt-6 overflow-hidden p-2 shadow-soft">
@@ -69,6 +71,7 @@
         </div>
         <p id="video-caption" class="mt-3 text-sm text-muted">{{ $video['caption'] }}</p>
     </section>
+    @endif
 
     {{-- Les six étapes --}}
     <section class="mx-auto max-w-5xl px-4 py-16 sm:px-8 lg:py-20" aria-labelledby="steps-title">
