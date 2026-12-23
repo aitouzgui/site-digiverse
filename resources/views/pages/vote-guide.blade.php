@@ -31,10 +31,10 @@
                     '@type'        => 'VideoObject',
                     'name'         => $guide['title'],
                     'description'  => $guide['description'],
-                    'inLanguage'   => app()->getLocale(),
+                    'inLanguage'   => $video['lang'],
                     'thumbnailUrl' => $posterUrl,
                     'contentUrl'   => $videoUrl,
-                    'uploadDate'   => '2026-12-11',
+                    'uploadDate'   => '2026-12-23',
                     'duration'     => 'PT'.intdiv($video['seconds'], 60).'M'.($video['seconds'] % 60).'S',
                 ]] : []),
                 [
@@ -58,12 +58,12 @@
         'lead'    => $guide['intro'],
     ])
 
-    {{-- La vidéo, dans la langue de la page (interrupteur : config site.vote_guide_video) --}}
+    {{-- La vidéo, en arabe sur les deux versions de la page (interrupteur : config site.vote_guide_video) --}}
     @if ($showVideo)
     <section class="mx-auto max-w-5xl px-4 pt-16 sm:px-8 lg:pt-20" aria-labelledby="video-title">
         <h2 id="video-title" class="font-display text-3xl font-bold text-text">{{ $video['title'] }}</h2>
         <div class="card mt-6 overflow-hidden p-2 shadow-soft">
-            <video class="block aspect-video w-full rounded-[10px] bg-ink-950" controls preload="metadata" playsinline
+            <video class="block aspect-video w-full rounded-[10px] bg-ink-950" controls preload="metadata" playsinline lang="{{ $video['lang'] }}"
                    poster="{{ $posterUrl }}" aria-describedby="video-caption">
                 <source src="{{ $videoUrl }}" type="video/mp4">
                 <a href="{{ $videoUrl }}">{{ __('Télécharger la vidéo') }}</a>
@@ -73,11 +73,11 @@
     </section>
     @endif
 
-    {{-- Les six étapes --}}
+    {{-- Les huit étapes --}}
     <section class="mx-auto max-w-5xl px-4 py-16 sm:px-8 lg:py-20" aria-labelledby="steps-title">
         <p class="eyebrow">{{ __('Le parcours') }}</p>
-        <h2 id="steps-title" class="mt-3 font-display text-3xl font-bold text-text">{{ __('Six étapes, de l’accueil à l’urne') }}</h2>
-        <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 id="steps-title" class="mt-3 font-display text-3xl font-bold text-text">{{ __('Huit étapes, de l’accueil à l’urne') }}</h2>
+        <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($guide['steps'] as $i => $step)
                 <li class="card reveal p-6">
                     <span class="mono flex h-10 w-10 items-center justify-center rounded-full bg-text text-sm font-semibold text-white" dir="ltr">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
