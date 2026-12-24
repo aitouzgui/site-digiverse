@@ -26,12 +26,13 @@ class CandidateResultLog extends Model
         'candidate_updated'    => 'Candidat modifié',
         'candidate_deleted'    => 'Candidat supprimé',
         'candidates_imported'  => 'Liste de candidats importée',
+        'photos_imported'      => 'Photos importées depuis un ZIP',
         'candidates_published' => 'Candidats publiés',
         'candidates_hidden'    => 'Candidats masqués',
     ];
 
     /** Actions qui portent sur les candidats (et non sur les résultats). */
-    public const CANDIDATE_ACTIONS = ['candidate_created', 'candidate_updated', 'candidate_deleted', 'candidates_imported', 'candidates_published', 'candidates_hidden'];
+    public const CANDIDATE_ACTIONS = ['candidate_created', 'candidate_updated', 'candidate_deleted', 'candidates_imported', 'photos_imported', 'candidates_published', 'candidates_hidden'];
 
     /** Écrit une entrée au nom de l'administrateur connecté. */
     public static function record(string $action, string $category, ?array $changes = null): self

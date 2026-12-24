@@ -2,10 +2,10 @@
 
 namespace App\Support;
 
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
+use SplFileInfo;
 
 /**
  * Photo de candidat publiée sur l'accueil.
@@ -21,7 +21,7 @@ class CandidatePhoto
     public const HEIGHT = 1000;
 
     /** Enregistre la photo traitée sur le disque public et retourne son chemin. */
-    public static function store(UploadedFile $file): string
+    public static function store(SplFileInfo $file): string
     {
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if (! $source) {

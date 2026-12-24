@@ -154,6 +154,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/candidats/import', [Admin\CandidateImportController::class, 'show'])->name('candidates.import');
         Route::get('/candidats/import/modele', [Admin\CandidateImportController::class, 'template'])->name('candidates.import.template');
         Route::post('/candidats/import', [Admin\CandidateImportController::class, 'import'])->name('candidates.import.store');
+        Route::post('/candidats/import/photos', Admin\CandidatePhotoImportController::class)->name('candidates.import.photos');
         Route::get('/candidats/categories', [Admin\CouncilCategoryController::class, 'index'])->name('council-categories.index');
         Route::post('/candidats/categories', [Admin\CouncilCategoryController::class, 'store'])->name('council-categories.store');
         Route::put('/candidats/categories/{councilCategory}', [Admin\CouncilCategoryController::class, 'update'])->name('council-categories.update');

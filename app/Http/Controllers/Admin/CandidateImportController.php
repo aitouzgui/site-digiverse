@@ -9,6 +9,7 @@ use App\Models\CouncilCategory;
 use App\Support\CandidatesSpreadsheet;
 use App\Support\Spreadsheet;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -34,6 +35,8 @@ class CandidateImportController extends Controller
             'councilChoice'     => $this->councilChoice($request, $category),
             'listChoice'        => $this->listChoice($request, $category),
             'resultsPublished'  => Candidate::resultsPublished(),
+            // Plus grand envoi accepté par ce serveur (réglages PHP), affiché pour le ZIP des photos.
+            'uploadLimit'       => round(UploadedFile::getMaxFilesize() / 1048576).' Mo',
         ]);
     }
 
@@ -281,7 +284,7 @@ class CandidateImportController extends Controller
         return $back->with('status', trim(sprintf(
             'Import terminé : %d candidat(s) ajouté(s)%s, %d mis à jour, %d inchangé(s). %s',
             $created, $created ? ($publish ? ' et publié(s)' : ' (masqués sur l’accueil)') : '', $updated, $unchanged,
-            $created ? 'Ajoutez les photos depuis la fiche de chaque candidat.' : '',
+            $created ? 'Ajoutez les photos en une fois (étape 4) ou depuis la fiche de chaque candidat.' : '',
         )));
     }
 

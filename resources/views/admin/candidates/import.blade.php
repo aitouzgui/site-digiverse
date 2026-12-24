@@ -17,7 +17,7 @@
     <p class="mt-3 max-w-3xl text-sm text-gray-500">
         Importez la liste des candidats d’une élection depuis Excel. Un candidat déjà saisi avec le même matricule est
         <strong class="font-medium text-gray-700">mis à jour</strong>, jamais ajouté en double : vous pouvez réimporter un fichier corrigé.
-        Les candidats absents du fichier ne sont ni modifiés ni supprimés. Les photos s’ajoutent ensuite depuis la fiche de chaque candidat.
+        Les candidats absents du fichier ne sont ni modifiés ni supprimés. Les photos s’ajoutent ensuite toutes ensemble (étape 4) ou depuis la fiche de chaque candidat.
     </p>
 
     @if ($resultsPublished)
@@ -107,6 +107,34 @@
                         @endif
                     </div>
                 @enderror
+            </div>
+
+            <div id="photos" class="rounded-xl border border-gray-200 bg-white p-5">
+                <p class="font-medium text-gray-900"><span class="{{ $step }}">4</span> Ajouter les photos en une fois</p>
+                <p class="mt-1 text-xs text-gray-500">Un fichier ZIP d’images nommées par matricule (« 02007.jpg »), pour l’élection « {{ \App\Models\Candidate::CATEGORIES[$category]['label'] }} », toutes catégories et listes confondues.</p>
+                <form method="POST" action="{{ route('admin.candidates.import.photos') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                    @csrf
+                    <input type="hidden" name="category" value="{{ $category }}">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="file" name="photos" required accept=".zip,application/zip" aria-label="Fichier ZIP des photos"
+                               class="block min-w-0 flex-1 text-sm text-gray-600 file:me-3 file:rounded-lg file:border-0 file:bg-gray-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-gray-700 file:ring-1 file:ring-gray-200 hover:file:bg-gray-100">
+                        <button type="submit" class="rounded-lg bg-primary-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary-800">Importer les photos</button>
+                    </div>
+                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input type="checkbox" name="replace" value="1" class="h-4 w-4 rounded border-gray-300 text-primary-700">
+                        Remplacer les photos déjà en place
+                    </label>
+                    <p class="text-xs text-gray-500">JPG, PNG ou WebP, 5 Mo max par photo. Ce serveur accepte un envoi de {{ $uploadLimit }} au plus : au-delà, répartissez les photos en plusieurs ZIP. Les fichiers non reconnus sont ignorés et listés.</p>
+                </form>
+                @error('photos')
+                    <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-inset ring-red-200" role="alert">{{ $message }}</p>
+                @enderror
+                @if (session('photoIssues'))
+                    <div class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-inset ring-amber-200" role="status">
+                        <p class="font-semibold">Fichiers ignorés</p>
+                        <ul class="mt-1 list-disc space-y-0.5 ps-5">@foreach (session('photoIssues') as $issue)<li>{{ $issue }}</li>@endforeach</ul>
+                    </div>
+                @endif
             </div>
         </section>
 
