@@ -3,16 +3,16 @@
 // Page « Comment voter » (rattachée à la page Vote électronique). Même structure dans lang/ar.
 return [
     'title'       => 'Comment voter à la borne électronique',
-    'description' => 'Le parcours de l’électeur en vidéo : présence, appel, registre, carte de vote, choix sur la borne et urne. Simple, rapide et secret.',
+    'description' => 'Le vote en vidéo : carte de vote, choix sur la borne, bulletin imprimé et urne. Et les huit étapes du parcours, de l’accueil à la sortie.',
     'menu'        => 'Comment voter',
     'badge'       => 'Guide de l’électeur',
     'h1'          => 'Comment voter, étape par étape',
     'intro'       => 'Le jour du scrutin, le vote se fait sur une borne électronique, en quelques minutes. Voici le parcours complet, de l’accueil jusqu’à l’urne.',
     'video'       => [
-        'title'   => 'Le parcours de l’électeur en vidéo',
-        'caption' => 'Vidéo en arabe, sous-titrée en arabe. Démonstration : les candidats et les matricules affichés sont fictifs.',
-        'file'    => 'comment-voter-demo',
-        'seconds' => 426,
+        'title'   => 'Le vote en vidéo',
+        'caption' => 'De la remise de la carte de vote à l’annonce des résultats. Vidéo en arabe, sous-titrée en arabe. Démonstration : les candidats et les matricules affichés sont fictifs.',
+        'file'    => 'comment-voter-vote',
+        'seconds' => 249,
         'lang'    => 'ar',
     ],
     'steps' => [

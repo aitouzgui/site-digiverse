@@ -93,7 +93,7 @@
                     </span>
                     <span>
                         <span class="block font-display text-lg font-semibold text-text">{{ __('Comment voter : le parcours de l’électeur en vidéo') }}</span>
-                        <span class="mt-1 block text-sm text-muted">{{ __('De l’accueil à l’urne, en huit étapes : ce que voit l’électeur, ce que voit chaque agent. Vidéo en arabe.') }}</span>
+                        <span class="mt-1 block text-sm text-muted">{{ __('De la carte de vote à l’urne : le choix des candidats sur la borne, la vérification et le bulletin imprimé. Vidéo en arabe.') }}</span>
                     </span>
                 </a>
             @endif

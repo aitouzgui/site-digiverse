@@ -30,11 +30,11 @@
                 ...($showVideo ? [[
                     '@type'        => 'VideoObject',
                     'name'         => $guide['title'],
-                    'description'  => $guide['description'],
+                    'description'  => $video['caption'],
                     'inLanguage'   => $video['lang'],
                     'thumbnailUrl' => $posterUrl,
                     'contentUrl'   => $videoUrl,
-                    'uploadDate'   => '2026-12-23',
+                    'uploadDate'   => '2026-12-24',
                     'duration'     => 'PT'.intdiv($video['seconds'], 60).'M'.($video['seconds'] % 60).'S',
                 ]] : []),
                 [

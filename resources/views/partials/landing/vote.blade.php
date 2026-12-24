@@ -63,7 +63,7 @@
                 <span class="block p-6 sm:px-8">
                     <span class="mono block text-xs uppercase tracking-[.08em] text-action">{{ $guide['badge'] }}</span>
                     <span class="mt-2 block font-display text-xl font-semibold text-text">{{ __('Comment voter : le parcours de l’électeur en vidéo') }}</span>
-                    <span class="mt-1.5 block text-sm leading-relaxed text-muted">{{ __('De l’accueil à l’urne, en huit étapes : ce que voit l’électeur, ce que voit chaque agent. Vidéo en arabe.') }}</span>
+                    <span class="mt-1.5 block text-sm leading-relaxed text-muted">{{ __('De la carte de vote à l’urne : le choix des candidats sur la borne, la vérification et le bulletin imprimé. Vidéo en arabe.') }}</span>
                     <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-action">{{ __('Voir la vidéo') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 rtl:-scale-x-100', 'stroke' => 2])</span>
                 </span>
             </a>
