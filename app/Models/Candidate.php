@@ -137,6 +137,15 @@ class Candidate extends Model
         return array_key_exists($category, self::CATEGORIES) ? $category : 'batonnier';
     }
 
+    /**
+     * Suivi du dépouillement (décompte personnel des voix d'UN candidat) : proposé pour le
+     * bâtonnier seulement. Les membres du Conseil sont élus à plusieurs, par catégories.
+     */
+    public static function voteCounterAvailable(): bool
+    {
+        return self::sectionEnabled() && self::activeCategory() === 'batonnier';
+    }
+
     /** Présentations proposées aux visiteurs (le visiteur peut changer ; son choix est mémorisé). */
     public const VIEWS = ['slider' => 'Défilement', '3d' => 'Carrousel 3D'];
 

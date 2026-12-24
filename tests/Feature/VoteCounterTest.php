@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Candidate;
+use App\Models\CouncilCategory;
 use App\Models\Setting;
 use App\Support\Locales;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,5 +63,26 @@ class VoteCounterTest extends TestCase
         $this->get('/fr')->assertSee('Dépouillement en cours')->assertSee($url);
 
         $this->get('/sitemap.xml')->assertDontSee($url);
+    }
+
+    public function test_counter_and_its_links_are_removed_for_the_council_election(): void
+    {
+        $council = CouncilCategory::create(['name_fr' => 'Catégorie 1', 'position' => 1]);
+        $this->candidate();
+        $this->candidate(['category' => 'conseil', 'council_category_id' => $council->id]);
+        Setting::set('candidates_category', 'conseil');
+
+        foreach (['ar' => ['/', 'vote.counter'], 'fr' => ['/fr', 'fr.vote.counter']] as $locale => [$home, $route]) {
+            $url = Locales::route('vote.counter', [], $locale);
+            $this->get(route($route))->assertNotFound();
+            $this->get($home)->assertOk()->assertSee('id="candidats"', false)->assertDontSee($url);
+        }
+
+        Setting::set('candidates_election_date', now()->subDays(2)->toDateString());
+        $this->get('/fr')->assertSee('Dépouillement en cours')->assertDontSee(Locales::route('vote.counter', [], 'fr'));
+
+        // De retour sur l'élection du bâtonnier, le suivi est de nouveau proposé.
+        Setting::set('candidates_category', 'batonnier');
+        $this->get(route('fr.vote.counter'))->assertOk();
     }
 }

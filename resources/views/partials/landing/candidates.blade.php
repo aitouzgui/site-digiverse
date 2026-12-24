@@ -73,7 +73,7 @@
                     </div>
                 </div>
             </div>
-            @include('partials.vote-counter-link')
+            @includeWhen(\App\Models\Candidate::voteCounterAvailable(), 'partials.vote-counter-link')
                 </div>
 
                 <div class="cand-split-stage">

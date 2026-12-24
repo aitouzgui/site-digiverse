@@ -42,9 +42,9 @@ foreach (Locales::SUPPORTED as $data) {
 
             // Suivi du dépouillement : décompte personnel des voix d'un candidat, gardé dans le
             // navigateur du visiteur (rien n'est envoyé ni publié). Ouvert tant que la rubrique
-            // Candidats est activée et qu'au moins un candidat est publié.
+            // Candidats est activée et qu'au moins un candidat est publié ; élection du bâtonnier seulement.
             Route::get('/suivi-depouillement', function () {
-                abort_unless(\App\Models\Candidate::sectionEnabled(), 404);
+                abort_unless(\App\Models\Candidate::voteCounterAvailable(), 404);
                 $decks = \App\Models\Candidate::grouped();
                 abort_if($decks->isEmpty(), 404);
 

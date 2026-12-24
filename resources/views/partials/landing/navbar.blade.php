@@ -11,8 +11,8 @@
         },
         [$anchorBase.'#vote', __('Vote électronique'), '#vote'],
         [Locales::route('pages.vote.guide'), __('Comment voter'), null],
-        // Suivi du dépouillement : ouvert tant que la rubrique Candidats a des candidats publiés.
-        ...(in_array($electionMode, ['candidates', 'results', 'pending'], true)
+        // Suivi du dépouillement : ouvert tant que la rubrique Candidats a des candidats publiés (bâtonnier seulement).
+        ...(in_array($electionMode, ['candidates', 'results', 'pending'], true) && \App\Models\Candidate::voteCounterAvailable()
             ? [[Locales::route('vote.counter'), __('Suivre le dépouillement'), null]]
             : []),
         // Galerie des anciens Bâtonniers, dès qu'une fiche est publiée.
