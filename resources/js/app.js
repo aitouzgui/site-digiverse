@@ -427,12 +427,13 @@ document.querySelectorAll('a[data-product]').forEach((link) => {
         const prev = list.querySelector('[data-cand-prev]');
         const next = list.querySelector('[data-cand-next]');
         const play = list.querySelector('[data-cand-play]');
-        const dots = list.querySelector('[data-cand-dots]');
+        const dots = list.querySelector('[data-cand-dots]'); // absent des longues listes (compteur)
+        const count = list.querySelector('[data-cand-count]');
         let playing = !reducedMotion.matches;
         let hovered = false, visible = false, start = performance.now(), elapsed = 0, active = 0, raf = 0;
 
         // Points : un vrai bouton par candidat (clavier, lecteur d'écran), libellé avec son numéro d'ordre.
-        dots.replaceChildren(...slides.map((slide) => Object.assign(document.createElement('button'), {
+        dots?.replaceChildren(...slides.map((slide) => Object.assign(document.createElement('button'), {
             type: 'button', className: 'cand-dot',
             ariaLabel: dots.dataset.dotLabel.replace(':n', slide.querySelector('.cand-number')?.textContent.trim() ?? ''),
         })));
@@ -517,13 +518,14 @@ document.querySelectorAll('a[data-product]').forEach((link) => {
 
         // Amène la carte entière dans la piste (décalages physiques : valable en LTR comme en RTL).
         const reveal = (slide, instant = false) => {
-            const t = track.getBoundingClientRect();
-            const c = slide.getBoundingClientRect();
+            // Positions de mise en page : getBoundingClientRect serait faussé par les cartes en cours d'animation.
+            const left = slide.offsetLeft - track.offsetLeft - track.scrollLeft;
+            const right = left + slide.offsetWidth;
             const pad = 16;
             let delta = 0;
-            if (c.right > t.right - pad) delta = c.right - t.right + pad;
-            else if (c.left < t.left + pad) delta = c.left - t.left - pad;
-            if (delta) track.scrollBy({ left: delta, behavior: instant || reducedMotion.matches ? 'auto' : 'smooth' });
+            if (right > track.clientWidth - pad) delta = right - track.clientWidth + pad;
+            else if (left < pad) delta = left - pad;
+            if (delta) track.scrollBy({ left: delta, behavior: instant || reducedMotion.matches ? 'instant' : 'smooth' });
         };
         const setActive = (index, scroll = true, instant = false) => {
             active = (index + slides.length) % slides.length;
@@ -531,7 +533,8 @@ document.querySelectorAll('a[data-product]').forEach((link) => {
                 slide.classList.toggle('is-active', i === active);
                 slide.querySelector('[data-cand-timer]').style.width = '0%';
             });
-            [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === active)));
+            if (dots) [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === active)));
+            if (count) count.textContent = `${active + 1} / ${slides.length}`;
             elapsed = 0;
             start = performance.now();
             if (is3d()) layout3d(); else if (scroll) reveal(slides[active], instant);
@@ -539,8 +542,8 @@ document.querySelectorAll('a[data-product]').forEach((link) => {
         const setPlaying = (on) => {
             playing = on;
             play.setAttribute('aria-pressed', String(on));
-            play.querySelector('[data-icon-pause]').hidden = !on;
-            play.querySelector('[data-icon-play]').hidden = on;
+            play.querySelector('[data-icon-pause]').toggleAttribute('hidden', !on);
+            play.querySelector('[data-icon-play]').toggleAttribute('hidden', on);
             track.classList.toggle('is-spotlight', on);
             start = performance.now() - elapsed;
         };
@@ -565,7 +568,30 @@ document.querySelectorAll('a[data-product]').forEach((link) => {
             if (e.key === 'ArrowRight') { e.preventDefault(); setActive(active + dir); }
             if (e.key === 'ArrowLeft') { e.preventDefault(); setActive(active - dir); }
         });
-        dots.addEventListener('click', (e) => { const i = [...dots.children].indexOf(e.target.closest('.cand-dot')); if (i >= 0) setActive(i); });
+        dots?.addEventListener('click', (e) => { const i = [...dots.children].indexOf(e.target.closest('.cand-dot')); if (i >= 0) setActive(i); });
+        // Recherche (longues listes) : la frappe amène le premier candidat trouvé, Entrée le suivant.
+        // Un nombre désigne un n° d'ordre ou un matricule exact ; accents et variantes arabes ignorés.
+        const search = list.querySelector('[data-cand-search]');
+        if (search) {
+            const empty = list.querySelector('[data-cand-search-empty]');
+            const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, '').toLowerCase()
+                .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+            const texts = slides.map((s) => fold(s.dataset.searchText));
+            const ids = slides.map((s) => s.dataset.searchIds.split(' '));
+            const find = (from) => {
+                const q = fold(search.value.trim());
+                if (!q) { empty.hidden = true; return; }
+                const words = q.split(/\s+/);
+                const number = /^\d+$/.test(q) ? String(Number(q)) : null;
+                const hit = (i) => (number ? ids[i].includes(number) : words.every((w) => texts[i].includes(w)));
+                const order = slides.map((_, i) => (from + i) % slides.length);
+                const found = order.find(hit);
+                empty.hidden = found !== undefined;
+                if (found !== undefined) { setPlaying(false); setActive(found, true, true); }
+            };
+            search.addEventListener('input', () => find(0));
+            search.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); find(active + 1); } });
+        }
         list.addEventListener('pointerenter', () => { hovered = true; });
         list.addEventListener('pointerleave', () => { hovered = false; });
         list.addEventListener('focusin', () => { hovered = true; });
@@ -579,9 +605,9 @@ document.querySelectorAll('a[data-product]').forEach((link) => {
         setActive(randomStart(), true, true);
         setPlaying(playing);
         return {
-            refresh: () => { track.scrollTo({ left: 0 }); setActive(randomStart(), true, true); },
+            refresh: () => { track.scrollTo({ left: 0, behavior: 'instant' }); setActive(randomStart(), true, true); },
             // Changement de présentation : on garde la carte active.
-            relayout: () => { if (is3d()) { align3d(); layout3d(); } else { clear3d(); track.scrollTo({ left: 0 }); reveal(slides[active], true); } },
+            relayout: () => { if (is3d()) { align3d(); layout3d(); } else { clear3d(); track.scrollTo({ left: 0, behavior: 'instant' }); reveal(slides[active], true); } },
         };
     });
 

@@ -129,7 +129,10 @@
                             </p>
                         @endif
                         @foreach ($lists as $list => $candidates)
-                            @php $women = $list === 'women'; @endphp
+                            @php
+                                $women = $list === 'women';
+                                $long = $candidates->count() > 15;
+                            @endphp
                             <div class="cand-list {{ $loop->first ? '' : 'mt-14' }}" data-cand-list style="{{ $women ? '--cat: #F472B6' : '' }}">
                                 <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
                                     <h3 class="cand-list-title">
@@ -144,7 +147,12 @@
                                     <span class="font-mono text-xs uppercase tracking-[.18em] text-ink-400">{{ trans_choice(':count candidat|:count candidats', $candidates->count(), ['count' => $candidates->count()]) }}</span>
 
                                     <div class="ms-auto flex items-center gap-2" data-cand-controls>
-                                        <div class="me-2 hidden items-center gap-1.5 sm:flex" data-cand-dots role="group" aria-label="{{ __('Aller au candidat') }}" data-dot-label="{{ __('Candidat n° :n') }}"></div>
+                                        {{-- Longue liste (Conseil) : un point par candidat déborderait ; un compteur le remplace. --}}
+                                        @if ($long)
+                                            <span class="me-2 font-mono text-sm tabular-nums text-ink-300" dir="ltr" data-cand-count></span>
+                                        @else
+                                            <div class="me-2 hidden items-center gap-1.5 sm:flex" data-cand-dots role="group" aria-label="{{ __('Aller au candidat') }}" data-dot-label="{{ __('Candidat n° :n') }}"></div>
+                                        @endif
                                         <button type="button" class="cand-nav" data-cand-prev aria-label="{{ __('Candidats précédents') }}">
                                             @include('partials.icon', ['name' => 'arrow', 'class' => 'w-5 h-5 rotate-180 rtl:rotate-0'])
                                         </button>
@@ -158,12 +166,19 @@
                                     </div>
                                 </div>
                                 <div class="cand-progress mt-4" aria-hidden="true"></div>
+                                @if ($long)
+                                    <div class="mt-4">
+                                        <input type="search" data-cand-search autocomplete="off" aria-label="{{ __('Rechercher un candidat') }}"
+                                               placeholder="{{ __('Nom, matricule ou numéro') }}" class="cand-search">
+                                        <p class="mt-2 text-sm text-ink-300" role="status" data-cand-search-empty hidden>{{ __('Aucun candidat ne correspond à votre recherche.') }}</p>
+                                    </div>
+                                @endif
 
                                 <div class="cand-stage">
                                 <ul class="cand-track mt-6" data-cand-track tabindex="0" aria-label="{{ $deck['label'].($women ? ' · '.__('Liste des femmes') : '') }}">
                                     @foreach ($candidates as $candidate)
                                         @php $other = $candidate->otherName(); @endphp
-                                        <li class="cand-slide" style="--i: {{ $loop->index }}">
+                                        <li class="cand-slide" style="--i: {{ $loop->index }}" @if ($long) data-search-text="{{ $candidate->name_fr.' '.$candidate->name_ar }}" data-search-ids="{{ $candidate->ballot_order.' '.$candidate->matricule }}" @endif>
                                             <button type="button" class="cand-card" data-cand-open="{{ $cardIndex++ }}" data-tilt
                                                     aria-label="{{ __('Voir la fiche de :name', ['name' => $candidate->displayName()]) }}">
                                                 <span class="cand-photo">

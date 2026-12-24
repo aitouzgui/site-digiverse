@@ -339,6 +339,21 @@ class CandidatesTest extends TestCase
         $this->get('/')->assertSee('عدد المنتخبين: 9');
     }
 
+    public function test_long_lists_get_a_counter_and_a_search_instead_of_dots(): void
+    {
+        $category = $this->councilCategory();
+        \App\Models\Setting::set('candidates_category', 'conseil');
+        $add = fn (int $n) => $this->candidate(['category' => 'conseil', 'council_category_id' => $category->id, 'ballot_order' => $n, 'matricule' => (string) (3000 + $n)]);
+        foreach (range(1, 15) as $n) {
+            $add($n);
+        }
+        $this->get('/fr')->assertOk()->assertSee('data-cand-dots', false)->assertDontSee('data-cand-search', false);
+
+        $add(16);
+        $this->get('/fr')->assertOk()->assertDontSee('data-cand-dots', false)->assertSee('data-cand-count', false)
+            ->assertSee('data-cand-search', false)->assertSee('data-search-ids="16 3016"', false);
+    }
+
     public function test_results_are_ranked_within_each_council_category(): void
     {
         \App\Models\Setting::set('candidates_category', 'conseil');

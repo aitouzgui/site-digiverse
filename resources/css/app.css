@@ -707,6 +707,11 @@ html:lang(ar) .cand-meta, html:lang(ar) .cand-dialog [data-d-since], html:lang(a
 /* Points de navigation : vrais boutons, zone de clic agrandie, focus visible au clavier. */
 .cand-dot { position: relative; padding: 0; border: 0; flex-shrink: 0; }
 .cand-dot::before { content: ''; position: absolute; inset: -9px -4px; }
+/* Recherche dans une longue liste de candidats (Conseil) */
+.cand-search { width: 100%; height: 2.75rem; border-radius: 999px; padding-inline: 1.1rem; font-size: 1rem; color: #fff;
+    background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+.cand-search::placeholder { color: rgb(255 255 255 / .55); }
+.cand-search:focus-visible { outline: 2px solid var(--cat); outline-offset: 2px; }
 .cand-dot:focus-visible { outline: 2px solid var(--cat); outline-offset: 3px; }
 
 /* Cartes candidats étroites (mobile, carrousel 3D) : la taille du texte suit la largeur de la
